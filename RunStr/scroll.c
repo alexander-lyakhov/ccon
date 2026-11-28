@@ -52,7 +52,7 @@ typedef struct App {
 	char *font_buff;
 	char *message;
 	void (*init)(struct App *app, const char *message);
-	void (*update)(struct App *app);
+	void (*scroll)(struct App *app);
 
 } App;
 
@@ -203,34 +203,14 @@ void App_destroy(App *app)
 }
 
 // =============================================================================
-// @@@ + App_update_solid
+// @@@ + App_scroll_solid
 // =============================================================================
-void App_update_solid(App *app)
+void App_scroll_solid(App *app)
 {
-	// puts("App_update_solid");
-
 	View *view = app->view;
 
 	uint16_t width = view->width;
-	uint16_t mask = view->current_char_mask;
 
-	//
-	// Move to next character
-	//
-	if (!mask)
-	{
-		view->current_char++;
-
-		if (*view->current_char == 0)
-			view->tail = view->width;
-
-		view->current_char_mask = BIT_MASK;
-		view->current_char_view = char2view(*view->current_char);
-	}
-
-	//
-	// Scroll view one pixel left
-	//
 	for (int line_index = 0; line_index < CHAR_H; line_index++)
 	{
 		Line line = view->lines[line_index];
@@ -243,37 +223,54 @@ void App_update_solid(App *app)
 
 		uint16_t bit = view->tail
 			? 0
-			: view->current_char_view[line_index] & mask;
+			: view->current_char_view[line_index] & view->current_char_mask;
 
 		*line.end = bit ? ON_BIT : NO_BIT;
 	}
-
-	//
-	// Decrease tail only in case if it is greater then 0
-	// If tail become 0 then view->current_char looks one byte ahead of app->message
-	//
-	if (view->tail && --view->tail == 0)
-		view->current_char = app->message - 1;
-
-	view->current_char_mask >>= 1;
 }
 
 // =============================================================================
-// @@@ + App_update_split
+// @@@ + App_scroll_split
 // =============================================================================
-void App_update_split(App *app)
+void App_scroll_split(App *app)
 {
-	// puts("App_update_solid");
-
 	View *view = app->view;
 
-	uint16_t width = view->width;
-	uint16_t mask = view->current_char_mask;
+	for (int line_index = 0; line_index < CHAR_H; line_index++)
+	{
+		Line line = view->lines[line_index];
+
+		for (int char_index = 0; char_index < view->cell_count; char_index++)
+		{
+			memmove(
+				line.start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
+				line.start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
+				CHAR_W - 1
+			);
+
+			char *edge = line.start + char_index * (CHAR_W + 1) + CHAR_W;
+			*(edge - 1) = *(edge + 1);
+		}
+
+		uint16_t bit = view->tail
+			? 0
+			: view->current_char_view[line_index] & view->current_char_mask;
+
+		*line.end = bit ? ON_BIT : NO_BIT;
+	}
+}
+
+// =============================================================================
+// @@@ + App_update
+// =============================================================================
+void App_update(App *app)
+{
+	View *view = app->view;
 
 	//
 	// Move to next character
 	//
-	if (!mask)
+	if (!view->current_char_mask)
 	{
 		view->current_char++;
 
@@ -285,28 +282,9 @@ void App_update_split(App *app)
 	}
 
 	//
-	// Scroll view one pixel left
+	// Scroll one pixel left
 	//
-	for (int line_index = 0; line_index < CHAR_H; line_index++)
-	{
-		Line line = view->lines[line_index];
-
-		for (int char_index = 0; char_index < view->cell_count; char_index++)
-		{
-			memmove(
-				line.start + char_index * CHAR_W + char_index + 0,
-				line.start + char_index * CHAR_W + char_index + 1,
-				CHAR_W - 1
-			);
-			*(line.start + char_index * CHAR_W + char_index + CHAR_W - 1) = *(line.start + char_index * CHAR_W + char_index + CHAR_W + 1);
-		}
-
-		uint16_t bit = view->tail
-			? 0
-			: view->current_char_view[line_index] & mask;
-
-		*line.end = bit ? ON_BIT : NO_BIT;
-	}
+	app->scroll(app);
 
 	//
 	// Decrease tail only in case if it is greater then 0
@@ -328,7 +306,6 @@ uint8_t App_resize(App *app)
 	Console_mem_reset(app->console);
 	Console_mem_fill(app->console, " ", 0x07);
 
-	// App_init_solid(app, app->message);
 	app->init(app, app->message);
 
 	CURSOR_INIT(app);
@@ -352,8 +329,6 @@ void App_exit(App *app, const char *message)
 // =============================================================================
 uint8_t App_listen(App *app)
 {
-	// puts("App_listen");
-
 	if (Console_check_resize(app->console))
 		return App_resize(app);
 
@@ -394,15 +369,12 @@ int main(int argc, const char *argv[])
 	// App_init_solid(&app, "123");
 	// App_init_solid(
 
-	app.init = App_init_split;
-	app.update = App_update_split;
-
 	#ifdef SPLIT_CELLS
 		app.init = App_init_split;
-		app.update = App_update_split;
+		app.scroll = App_scroll_split;
 	#else
 		app.init = App_init_solid;
-		app.update = App_update_solid;
+		app.scroll = App_scroll_solid;
 	#endif
 
 	app.init(
@@ -413,7 +385,8 @@ int main(int argc, const char *argv[])
 		
 	while (App_listen(&app))
 	{
-		app.update(&app);
+		// app.update(&app);
+		App_update(&app);
 		Console_render_buff(&console);
 		usleep(DELAY);
 	}
