@@ -145,26 +145,27 @@ void App_init_split(App *app, const char *message)
 	View *view = app->view;
 
 	uint16_t str_len      = strlen(message);
-	uint16_t scroll_width = SCROLL_CHAR_WIDTH * CHAR_W + SCROLL_CHAR_WIDTH - 1;
+	uint16_t cell_count   = str_len < SCROLL_CHAR_WIDTH ? str_len: SCROLL_CHAR_WIDTH;
+	uint16_t scroll_width = cell_count * (CHAR_W + 1) - 1;
 	
-	view->cell_count = SCROLL_CHAR_WIDTH;
+	view->cell_count = cell_count;
 
 	if (scroll_width > app->console->width)
 	{
 		view->cell_count = (app->console->width + 1) / (CHAR_W + 1);
-		scroll_width = view->cell_count * (CHAR_W + 1) - 1;
+		scroll_width     = view->cell_count * (CHAR_W + 1) - 1;
 	}
 
-	app->message                 = strdup(message);
+	app->message            = strdup(message);
 	
-	app->view->width             = scroll_width;
-	app->view->tail              = 0;
-	app->view->current_char      = &app->message[0];
-	app->view->current_char_mask = BIT_MASK;
-	app->view->current_char_view = char2view(message[0]);
+	view->width             = scroll_width;
+	view->tail              = 0;
+	view->current_char      = &app->message[0];
+	view->current_char_mask = BIT_MASK;
+	view->current_char_view = char2view(message[0]);
 
-	int screen_x                 = (app->console->width - app->view->width) >> 1;
-	int screen_y                 = (app->console->height - CHAR_H) >> 1;
+	int screen_x            = (app->console->width - app->view->width) >> 1;
+	int screen_y            = (app->console->height - CHAR_H) >> 1;
 
 	//
 	// Init view lines
@@ -275,7 +276,7 @@ void App_update(App *app)
 		view->current_char++;
 
 		if (*view->current_char == 0)
-			view->tail = view->width;
+			view->tail = view->cell_count ? view->cell_count * CHAR_W : view->width;
 
 		view->current_char_mask = BIT_MASK;
 		view->current_char_view = char2view(*view->current_char);
