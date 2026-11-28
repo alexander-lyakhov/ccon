@@ -18,7 +18,7 @@
 
 #define BIT_MASK 0b1000000000000000
 #define ON_BIT '#'
-#define NO_BIT '.'
+#define NO_BIT ':'
 #define DELAY 33000
 
 #define char2view(ascii) (uint16_t*)app->font_buff + ((ascii) - 32) * CHAR_H
@@ -40,6 +40,7 @@ typedef struct {
 	uint16_t  width;
 	uint16_t  tail;
 	uint16_t  size;
+	uint16_t  cell_count;
 
 } View;
 
@@ -97,11 +98,11 @@ uint8_t App_load_font(App *app, const char *filename)
 
 
 // =============================================================================
-// @@@ + App_init
+// @@@ + App_init_solid
 // =============================================================================
-void App_init(App *app, const char *message)
+void App_init_solid(App *app, const char *message)
 {
-	// puts("App_init");
+	// puts("App_init_solid");
 
 	size_t str_len               = strlen(message);
 	size_t scroll_width          = str_len < SCROLL_CHAR_WIDTH ? str_len * CHAR_W: SCROLL_CHAR_WIDTH * CHAR_W;
@@ -135,6 +136,56 @@ void App_init(App *app, const char *message)
 }
 
 // =============================================================================
+// @@@ + App_init_split
+// =============================================================================
+void App_init_split(App *app, const char *message)
+{
+	// puts("App_init_solid");
+
+	View *view = app->view;
+
+	uint16_t str_len      = strlen(message);
+	uint16_t scroll_width = SCROLL_CHAR_WIDTH * CHAR_W + SCROLL_CHAR_WIDTH - 1;
+	
+	view->cell_count = SCROLL_CHAR_WIDTH;
+
+	if (scroll_width > app->console->width)
+	{
+		view->cell_count = (app->console->width + 1) / (CHAR_W + 1);
+		scroll_width = view->cell_count * (CHAR_W + 1) - 1;
+	}
+
+	app->message                 = strdup(message);
+	
+	app->view->width             = scroll_width;
+	app->view->tail              = 0;
+	app->view->current_char      = &app->message[0];
+	app->view->current_char_mask = BIT_MASK;
+	app->view->current_char_view = char2view(message[0]);
+
+	int screen_x                 = (app->console->width - app->view->width) >> 1;
+	int screen_y                 = (app->console->height - CHAR_H) >> 1;
+
+	//
+	// Init view lines
+	//
+	for (int i = 0; i < CHAR_H; i++)
+	{
+		view->lines[i].start = app->console->buff + app->console->width * (screen_y + i) + screen_x;
+		view->lines[i].end   = view->lines[i].start + scroll_width - 1;
+
+		for (int char_index = 0; char_index < view->cell_count; char_index++)
+		{
+			memset(
+				view->lines[i].start + char_index * CHAR_W + char_index,
+				NO_BIT,
+				CHAR_W
+			);
+		}
+	}
+}
+
+// =============================================================================
 // @@@ + App_destroy
 // =============================================================================
 void App_destroy(App *app)
@@ -152,11 +203,11 @@ void App_destroy(App *app)
 }
 
 // =============================================================================
-// @@@ + App_update
+// @@@ + App_update_solid
 // =============================================================================
-void App_update(App *app)
+void App_update_solid(App *app)
 {
-	// puts("App_update");
+	// puts("App_update_solid");
 
 	View *view = app->view;
 
@@ -208,6 +259,66 @@ void App_update(App *app)
 }
 
 // =============================================================================
+// @@@ + App_update_split
+// =============================================================================
+void App_update_split(App *app)
+{
+	// puts("App_update_solid");
+
+	View *view = app->view;
+
+	uint16_t width = view->width;
+	uint16_t mask = view->current_char_mask;
+
+	//
+	// Move to next character
+	//
+	if (!mask)
+	{
+		view->current_char++;
+
+		if (*view->current_char == 0)
+			view->tail = view->width;
+
+		view->current_char_mask = BIT_MASK;
+		view->current_char_view = char2view(*view->current_char);
+	}
+
+	//
+	// Scroll view one pixel left
+	//
+	for (int line_index = 0; line_index < CHAR_H; line_index++)
+	{
+		Line line = view->lines[line_index];
+
+		for (int char_index = 0; char_index < view->cell_count; char_index++)
+		{
+			memmove(
+				line.start + char_index * CHAR_W + char_index + 0,
+				line.start + char_index * CHAR_W + char_index + 1,
+				CHAR_W - 1
+			);
+			*(line.start + char_index * CHAR_W + char_index + CHAR_W - 1) = *(line.start + char_index * CHAR_W + char_index + CHAR_W + 1);
+		}
+
+		uint16_t bit = view->tail
+			? 0
+			: view->current_char_view[line_index] & mask;
+
+		*line.end = bit ? ON_BIT : NO_BIT;
+	}
+
+	//
+	// Decrease tail only in case if it is greater then 0
+	// If tail become 0 then view->current_char looks one byte ahead of app->message
+	//
+	if (view->tail && --view->tail == 0)
+		view->current_char = app->message - 1;
+
+	view->current_char_mask >>= 1;
+}
+
+// =============================================================================
 // @@@ + App_exit
 // =============================================================================
 void App_exit(App *app, const char *message)
@@ -227,7 +338,8 @@ uint8_t App_resize(App *app)
 	Console_mem_reset(app->console);
 	Console_mem_fill(app->console, " ", 0x07);
 
-	App_init(app, app->message);
+	// App_init_solid(app, app->message);
+	App_init_split(app, app->message);
 
 	CURSOR_INIT(app);
 	CURSOR_HIDE(app);
@@ -258,6 +370,8 @@ uint8_t App_listen(App *app)
 
 int main(int argc, const char *argv[])
 {
+	system("cls");
+
 	Console console = Console_create();
 	Console_mem_fill(&console, " ", 0x07);
 
@@ -276,9 +390,10 @@ int main(int argc, const char *argv[])
 	CURSOR_INIT(&app);
 	CURSOR_HIDE(&app);
 
-	// App_init(&app, "RunStr test message * ");
-	// App_init(&app, "123");
-	App_init(
+	// App_init_solid(&app, "RunStr test message * ");
+	// App_init_solid(&app, "123");
+	// App_init_solid(
+	App_init_split(
 		&app,
 		argc == 2 ? argv[1] : "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. "
 	);
@@ -287,7 +402,8 @@ int main(int argc, const char *argv[])
 		
 	while (App_listen(&app))
 	{
-		App_update(&app);
+		// App_update_solid(&app);
+		App_update_split(&app);
 		Console_render_buff(&console);
 		// App_render(&app);
 		// Sleep(40);
