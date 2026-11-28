@@ -385,7 +385,6 @@ int main(int argc, const char *argv[])
 		
 	while (App_listen(&app))
 	{
-		// app.update(&app);
 		App_update(&app);
 		Console_render_buff(&console);
 		usleep(DELAY);
