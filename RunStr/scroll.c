@@ -21,6 +21,8 @@
 #define NO_BIT ':'
 #define DELAY 33000
 
+#define SPLIT_CELLS
+
 #define char2view(ascii) (uint16_t*)app->font_buff + ((ascii) - 32) * CHAR_H
 
 #define CONSOLE_IMPLEMENTATION
@@ -44,11 +46,13 @@ typedef struct {
 
 } View;
 
-typedef struct {
+typedef struct App {
 	View  *view;
 	Console *console;
 	char *font_buff;
 	char *message;
+	void (*init)(struct App *app, const char *message);
+	void (*update)(struct App *app);
 
 } App;
 
@@ -319,16 +323,6 @@ void App_update_split(App *app)
 }
 
 // =============================================================================
-// @@@ + App_exit
-// =============================================================================
-void App_exit(App *app, const char *message)
-{
-	perror(message);
-	App_destroy(app);
-	exit(1);
-}
-
-// =============================================================================
 // @@@ + App_resize
 // =============================================================================
 uint8_t App_resize(App *app)
@@ -339,12 +333,22 @@ uint8_t App_resize(App *app)
 	Console_mem_fill(app->console, " ", 0x07);
 
 	// App_init_solid(app, app->message);
-	App_init_split(app, app->message);
+	app->init(app, app->message);
 
 	CURSOR_INIT(app);
 	CURSOR_HIDE(app);
 
 	return 1;
+}
+
+// =============================================================================
+// @@@ + App_exit
+// =============================================================================
+void App_exit(App *app, const char *message)
+{
+	perror(message);
+	App_destroy(app);
+	exit(1);
 }
 
 // =============================================================================
@@ -393,24 +397,31 @@ int main(int argc, const char *argv[])
 	// App_init_solid(&app, "RunStr test message * ");
 	// App_init_solid(&app, "123");
 	// App_init_solid(
-	App_init_split(
+
+	app.init = App_init_split;
+	app.update = App_update_split;
+
+	#ifdef SPLIT_CELLS
+		app.init = App_init_split;
+		app.update = App_update_split;
+	#else
+		app.init = App_init_solid;
+		app.update = App_update_solid;
+	#endif
+
+	app.init(
 		&app,
 		argc == 2 ? argv[1] : "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. "
 	);
 	Console_render(&console);
-	// App_render(&app);
 		
 	while (App_listen(&app))
 	{
-		// App_update_solid(&app);
-		App_update_split(&app);
+		app.update(&app);
 		Console_render_buff(&console);
-		// App_render(&app);
-		// Sleep(40);
 		usleep(DELAY);
 	}
 	
-	// App_print_font(&app);
 	CURSOR_SHOW(&app);	
 
 	App_destroy(&app);
