@@ -106,7 +106,7 @@ uint8_t App_load_font(App *app, const char *filename)
 // =============================================================================
 void App_init_solid(App *app, const char *message)
 {
-	// puts("App_init_solid");
+	View *view = app->view;
 
 	size_t str_len               = strlen(message);
 	size_t scroll_width          = str_len < SCROLL_CHAR_WIDTH ? str_len * CHAR_W: SCROLL_CHAR_WIDTH * CHAR_W;
@@ -125,8 +125,6 @@ void App_init_solid(App *app, const char *message)
 	int screen_x                 = (app->console->width - app->view->width) >> 1;
 	int screen_y                 = (app->console->height - CHAR_H) >> 1;
 
-	View *view = app->view;
-	
 	//
 	// Init view lines
 	//
@@ -144,8 +142,6 @@ void App_init_solid(App *app, const char *message)
 // =============================================================================
 void App_init_split(App *app, const char *message)
 {
-	// puts("App_init_solid");
-
 	View *view = app->view;
 
 	uint16_t str_len      = strlen(message);
