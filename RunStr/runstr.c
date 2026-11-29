@@ -277,7 +277,10 @@ void App_update(App *app)
 		view->current_char++;
 
 		if (*view->current_char == 0)
+		{
 			view->tail = view->cell_count ? view->cell_count * CHAR_W : view->width;
+			// sprintf(app->console->buff, "tail: %3d", view->tail);
+		}
 
 		view->current_char_mask = BIT_MASK;
 		view->current_char_view = char2view(*view->current_char);
@@ -287,14 +290,17 @@ void App_update(App *app)
 	// Scroll one pixel left
 	//
 	app->scroll(app);
+	// sprintf(app->console->buff, "tail: %3d", view->tail);
 
 	//
 	// Decrease tail only in case if it is greater then 0
 	// If tail become 0 then view->current_char looks one byte ahead of app->message
 	//
-	if (view->tail && --view->tail == 0)
-		view->current_char = app->message - 1;
-
+	if (view->tail)
+	{
+		if (--view->tail)
+			view->current_char = app->message - 1;
+	}
 	view->current_char_mask >>= 1;
 }
 
@@ -362,7 +368,8 @@ void App_set_text(App *app, const char *str)
 	if (app->message)
 		free(app->message);
 
-	app->message = strdup(str);
+	if (strlen(str))
+		app->message = strdup(str);
 }
 
 // =============================================================================
