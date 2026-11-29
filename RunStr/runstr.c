@@ -21,8 +21,6 @@
 #define NO_BIT ':'
 #define DELAY 33000
 
-#define SPLIT_CELLS
-
 #define char2view(ascii) (uint16_t*)app->font_buff + ((ascii) - 32) * CHAR_H
 #define eq(a, b) !strcmp((a), (b))
 
@@ -109,8 +107,8 @@ void App_init_solid(App *app, const char *message)
 {
 	View *view = app->view;
 
-	size_t str_len               = strlen(message);
-	size_t scroll_width          = str_len < SCROLL_CHAR_WIDTH ? str_len * CHAR_W: SCROLL_CHAR_WIDTH * CHAR_W;
+	size_t str_len      = strlen(message);
+	size_t scroll_width = str_len < SCROLL_CHAR_WIDTH ? str_len * CHAR_W: SCROLL_CHAR_WIDTH * CHAR_W;
 
 	if (scroll_width > app->console->width)
 		scroll_width = app->console->width;
@@ -321,10 +319,13 @@ uint8_t App_resize(App *app)
 // =============================================================================
 // @@@ + App_exit
 // =============================================================================
-void App_exit(App *app, const char *message)
+void App_exit(App *app, uint8_t exit_code, const char *message)
 {
-	perror(message);
+	if (exit_code)
+		perror(message);
+
 	App_destroy(app);
+
 	exit(1);
 }
 
@@ -390,13 +391,13 @@ uint8_t App_check_args(App *app, int argc, const char **argv)
 
 			if (eq(argv[i], "-t") || eq(argv[i], "--text"))
 			{
-				if (i < argc - 1)
-					App_set_text(app, argv[i++ + 1]);
-
+				if (i < argc - 1) App_set_text(app, argv[i++ + 1]);
 				continue;
 			}
 
 			fprintf(stderr, "Unknown argument: %s", argv[i]);
+
+			return 0;
 		}
 	}
 	return 1;
@@ -420,29 +421,19 @@ int main(int argc, const char *argv[])
 		.scroll    = App_scroll_solid,
 	};
 
-	App_check_args(&app, argc, argv);
+	if (!App_check_args(&app, argc, argv))
+		App_exit(&app, 0, "");
 
 	if (!App_load_font(&app, "DB_fnt.$C"))
-		App_exit(&app, "File open Error");
+		App_exit(&app, 1, "File open Error");
 	
 	CURSOR_INIT(&app);
 	CURSOR_HIDE(&app);
 
-	// App_init_solid(&app, "RunStr test message * ");
-	// App_init_solid(&app, "123");
-	// App_init_solid(
-
-	/*
-	#ifdef SPLIT_CELLS
-		app.init = App_init_split;
-		app.scroll = App_scroll_split;
-	#else
-		app.init = App_init_solid;
-		app.scroll = App_scroll_solid;
-	#endif
-	*/
-
-	app.init(&app, "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.");
+	app.init(&app, app.message
+		? app.message
+		: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.");
+	
 	Console_render(&console);
 		
 	while (App_listen(&app))
