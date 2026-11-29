@@ -24,6 +24,7 @@
 #define SPLIT_CELLS
 
 #define char2view(ascii) (uint16_t*)app->font_buff + ((ascii) - 32) * CHAR_H
+#define eq(a, b) !strcmp((a), (b))
 
 #define CONSOLE_IMPLEMENTATION
 #include "h/console.h"
@@ -114,7 +115,8 @@ void App_init_solid(App *app, const char *message)
 	if (scroll_width > app->console->width)
 		scroll_width = app->console->width;
 
-	app->message                 = strdup(message);
+	if (!app->message)
+		app->message = strdup(message);
 	
 	app->view->width             = scroll_width;
 	app->view->tail              = 0;
@@ -156,7 +158,8 @@ void App_init_split(App *app, const char *message)
 		scroll_width     = view->cell_count * (CHAR_W + 1) - 1;
 	}
 
-	app->message            = strdup(message);
+	if (!app->message)
+		app->message = strdup(message);
 	
 	view->width             = scroll_width;
 	view->tail              = 0;
@@ -344,6 +347,61 @@ uint8_t App_listen(App *app)
 	return 1;
 }
 
+// =============================================================================
+// @@@ + App set flags
+// =============================================================================
+void App_set_split(App *app)
+{
+	app->init = App_init_split;
+	app->scroll = App_scroll_split;
+}
+
+void App_set_text(App *app, const char *str)
+{
+	if (app->message)
+		free(app->message);
+
+	app->message = strdup(str);
+}
+
+// =============================================================================
+// @@@ + App_check_args
+// =============================================================================
+uint8_t App_check_args(App *app, int argc, const char **argv)
+{
+	if (argc > 1)
+	{
+		for (int i = 1; i < argc; i++)
+		{
+			if (eq(argv[i], "-h") || eq(argv[i], "--help"))
+			{
+				printf("%-24s %-20s\n", "-h, --help", "Show help");
+				printf("%-24s %-20s\n", "-s, --split", "Split indicator");
+				printf("%-24s %-20s\n", "-t, --text [text]", "Define text to display");
+			
+				return 0;
+			}
+
+			if (eq(argv[i], "-s") || eq(argv[i], "--split"))
+			{
+				App_set_split(app);
+				continue;
+			}
+
+			if (eq(argv[i], "-t") || eq(argv[i], "--text"))
+			{
+				if (i < argc - 1)
+					App_set_text(app, argv[i++ + 1]);
+
+				continue;
+			}
+
+			fprintf(stderr, "Unknown argument: %s", argv[i]);
+		}
+	}
+	return 1;
+}
+
 int main(int argc, const char *argv[])
 {
 	system("cls");
@@ -358,7 +416,11 @@ int main(int argc, const char *argv[])
 		.view      = &view,
 		.font_buff = NULL,
 		.message   = NULL,
+		.init      = App_init_solid,
+		.scroll    = App_scroll_solid,
 	};
+
+	App_check_args(&app, argc, argv);
 
 	if (!App_load_font(&app, "DB_fnt.$C"))
 		App_exit(&app, "File open Error");
@@ -370,6 +432,7 @@ int main(int argc, const char *argv[])
 	// App_init_solid(&app, "123");
 	// App_init_solid(
 
+	/*
 	#ifdef SPLIT_CELLS
 		app.init = App_init_split;
 		app.scroll = App_scroll_split;
@@ -377,11 +440,9 @@ int main(int argc, const char *argv[])
 		app.init = App_init_solid;
 		app.scroll = App_scroll_solid;
 	#endif
+	*/
 
-	app.init(
-		&app,
-		argc == 2 ? argv[1] : "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. "
-	);
+	app.init(&app, "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.");
 	Console_render(&console);
 		
 	while (App_listen(&app))
