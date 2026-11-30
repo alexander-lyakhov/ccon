@@ -2,6 +2,12 @@
 #define VIEW_H__
 
 typedef struct {
+	char *font_buff;
+	char *message;
+
+} State;
+
+typedef struct {
 	char *start;
 	char *end;
 
@@ -9,6 +15,7 @@ typedef struct {
 
 typedef struct View {
 	Line      lines[CHAR_H];
+	State    *state;
 	char     *current_char;
 	uint16_t *current_char_view;
 	uint16_t  current_char_mask;
@@ -22,65 +29,111 @@ typedef struct View {
 
 // Function prototypes
 //----------------------------------------------------------------------------------
-
+void View_scroll_solid (View *view);
+void View_scroll_split (View *view);
+void View_update       (View *view);
 //----------------------------------------------------------------------------------
 // End of function prototypes
 
 #ifdef VIEW_IMPLEMENTATION
 
-// =============================================================================
-// @@@ + View_scroll_solid
-// =============================================================================
-void View_scroll_solid(View *view)
-{
-	uint16_t width = view->width;
-
-	for (int line_index = 0; line_index < CHAR_H; line_index++)
+	// =============================================================================
+	// @@@ + View_scroll_solid
+	// =============================================================================
+	void View_scroll_solid(View *view)
 	{
-		Line line = view->lines[line_index];
+		uint16_t width = view->width;
 
-		memmove(
-			line.start + 0,
-			line.start + 1,
-			width - 1
-		);
-
-		uint16_t bit = view->tail
-			? 0
-			: view->current_char_view[line_index] & view->current_char_mask;
-
-		*line.end = bit ? ON_BIT : NO_BIT;
-	}
-}
-
-// =============================================================================
-// @@@ + View_scroll_split
-// =============================================================================
-void View_scroll_split(View *view)
-{
-	for (int line_index = 0; line_index < CHAR_H; line_index++)
-	{
-		Line line = view->lines[line_index];
-
-		for (int char_index = 0; char_index < view->cell_count; char_index++)
+		for (int line_index = 0; line_index < CHAR_H; line_index++)
 		{
+			Line line = view->lines[line_index];
+
 			memmove(
-				line.start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
-				line.start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
-				CHAR_W - 1
+				line.start + 0,
+				line.start + 1,
+				width - 1
 			);
 
-			char *edge = line.start + char_index * (CHAR_W + 1) + CHAR_W;
-			*(edge - 1) = *(edge + 1);
+			uint16_t bit = view->tail
+				? 0
+				: view->current_char_view[line_index] & view->current_char_mask;
+
+			*line.end = bit ? ON_BIT : NO_BIT;
+		}
+	}
+
+	// =============================================================================
+	// @@@ + View_scroll_split
+	// =============================================================================
+	void View_scroll_split(View *view)
+	{
+		for (int line_index = 0; line_index < CHAR_H; line_index++)
+		{
+			Line line = view->lines[line_index];
+
+			for (int char_index = 0; char_index < view->cell_count; char_index++)
+			{
+				memmove(
+					line.start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
+					line.start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
+					CHAR_W - 1
+				);
+
+				char *edge = line.start + char_index * (CHAR_W + 1) + CHAR_W;
+				*(edge - 1) = *(edge + 1);
+			}
+
+			uint16_t bit = view->tail
+				? 0
+				: view->current_char_view[line_index] & view->current_char_mask;
+
+			*line.end = bit ? ON_BIT : NO_BIT;
+		}
+	}
+
+	// =============================================================================
+	// @@@ + View_update
+	// =============================================================================
+	void View_update(View *view)
+	{
+		State *state = view->state;
+
+		//
+		// Move to next character
+		//
+		if (!view->current_char_mask)
+		{
+			view->current_char++;
+
+			if (*view->current_char == 0)
+			{
+				view->tail = view->cell_count
+					? view->cell_count * CHAR_W
+					: view->width;
+
+				// sprintf(app->console->buff, "tail: %3d", view->tail);
+			}
+
+			view->current_char_mask = BIT_MASK;
+			view->current_char_view = char2view(*view->current_char);
 		}
 
-		uint16_t bit = view->tail
-			? 0
-			: view->current_char_view[line_index] & view->current_char_mask;
+		//
+		// Scroll one pixel left
+		//
+		view->scroll(view);
+		// sprintf(app->console->buff, "tail: %3d", view->tail);
 
-		*line.end = bit ? ON_BIT : NO_BIT;
+		//
+		// Decrease tail only in case if it is greater then 0
+		// If tail become 0 then view->current_char looks one byte ahead of app->message
+		//
+		if (view->tail)
+		{
+			if (--view->tail)
+				view->current_char = view->state->message - 1;
+		}
+		view->current_char_mask >>= 1;
 	}
-}
-
 #endif
 #endif
