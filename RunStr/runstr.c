@@ -18,15 +18,19 @@
 
 #define BIT_MASK 0b1000000000000000
 #define ON_BIT '#'
-#define NO_BIT ':'
+#define NO_BIT '.'
 #define DELAY 33000
 
 #define char2view(ascii) (uint16_t*)app->font_buff + ((ascii) - 32) * CHAR_H
 #define eq(a, b) !strcmp((a), (b))
 
+#define VIEW_IMPLEMENTATION
+#include "h/view.h"
+
 #define CONSOLE_IMPLEMENTATION
 #include "h/console.h"
 
+/*
 typedef struct {
 	char *start;
 	char *end;
@@ -44,14 +48,14 @@ typedef struct {
 	uint16_t  cell_count;
 
 } View;
-
+*/
 typedef struct App {
 	View  *view;
 	Console *console;
 	char *font_buff;
 	char *message;
 	void (*init)(struct App *app, const char *message);
-	void (*scroll)(struct App *app);
+	void (*scroll)(View*);
 
 } App;
 
@@ -205,64 +209,6 @@ void App_destroy(App *app)
 }
 
 // =============================================================================
-// @@@ + App_scroll_solid
-// =============================================================================
-void App_scroll_solid(App *app)
-{
-	View *view = app->view;
-
-	uint16_t width = view->width;
-
-	for (int line_index = 0; line_index < CHAR_H; line_index++)
-	{
-		Line line = view->lines[line_index];
-
-		memmove(
-			line.start + 0,
-			line.start + 1,
-			width - 1
-		);
-
-		uint16_t bit = view->tail
-			? 0
-			: view->current_char_view[line_index] & view->current_char_mask;
-
-		*line.end = bit ? ON_BIT : NO_BIT;
-	}
-}
-
-// =============================================================================
-// @@@ + App_scroll_split
-// =============================================================================
-void App_scroll_split(App *app)
-{
-	View *view = app->view;
-
-	for (int line_index = 0; line_index < CHAR_H; line_index++)
-	{
-		Line line = view->lines[line_index];
-
-		for (int char_index = 0; char_index < view->cell_count; char_index++)
-		{
-			memmove(
-				line.start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
-				line.start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
-				CHAR_W - 1
-			);
-
-			char *edge = line.start + char_index * (CHAR_W + 1) + CHAR_W;
-			*(edge - 1) = *(edge + 1);
-		}
-
-		uint16_t bit = view->tail
-			? 0
-			: view->current_char_view[line_index] & view->current_char_mask;
-
-		*line.end = bit ? ON_BIT : NO_BIT;
-	}
-}
-
-// =============================================================================
 // @@@ + App_update
 // =============================================================================
 void App_update(App *app)
@@ -289,7 +235,7 @@ void App_update(App *app)
 	//
 	// Scroll one pixel left
 	//
-	app->scroll(app);
+	app->scroll(app->view);
 	// sprintf(app->console->buff, "tail: %3d", view->tail);
 
 	//
@@ -360,7 +306,7 @@ uint8_t App_listen(App *app)
 void App_set_split(App *app)
 {
 	app->init = App_init_split;
-	app->scroll = App_scroll_split;
+	app->scroll = View_scroll_split;
 }
 
 void App_set_text(App *app, const char *str)
@@ -425,7 +371,7 @@ int main(int argc, const char *argv[])
 		.font_buff = NULL,
 		.message   = NULL,
 		.init      = App_init_solid,
-		.scroll    = App_scroll_solid,
+		.scroll    = View_scroll_solid,
 	};
 
 	if (!App_check_args(&app, argc, argv))

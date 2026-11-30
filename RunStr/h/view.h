@@ -1,0 +1,86 @@
+#ifndef VIEW_H__
+#define VIEW_H__
+
+typedef struct {
+	char *start;
+	char *end;
+
+} Line;
+
+typedef struct View {
+	Line      lines[CHAR_H];
+	char     *current_char;
+	uint16_t *current_char_view;
+	uint16_t  current_char_mask;
+	uint16_t  width;
+	uint16_t  tail;
+	uint16_t  size;
+	uint16_t  cell_count;
+	void      (*scroll)(struct View*);
+
+} View;
+
+// Function prototypes
+//----------------------------------------------------------------------------------
+
+//----------------------------------------------------------------------------------
+// End of function prototypes
+
+#ifdef VIEW_IMPLEMENTATION
+
+// =============================================================================
+// @@@ + View_scroll_solid
+// =============================================================================
+void View_scroll_solid(View *view)
+{
+	uint16_t width = view->width;
+
+	for (int line_index = 0; line_index < CHAR_H; line_index++)
+	{
+		Line line = view->lines[line_index];
+
+		memmove(
+			line.start + 0,
+			line.start + 1,
+			width - 1
+		);
+
+		uint16_t bit = view->tail
+			? 0
+			: view->current_char_view[line_index] & view->current_char_mask;
+
+		*line.end = bit ? ON_BIT : NO_BIT;
+	}
+}
+
+// =============================================================================
+// @@@ + View_scroll_split
+// =============================================================================
+void View_scroll_split(View *view)
+{
+	for (int line_index = 0; line_index < CHAR_H; line_index++)
+	{
+		Line line = view->lines[line_index];
+
+		for (int char_index = 0; char_index < view->cell_count; char_index++)
+		{
+			memmove(
+				line.start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
+				line.start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
+				CHAR_W - 1
+			);
+
+			char *edge = line.start + char_index * (CHAR_W + 1) + CHAR_W;
+			*(edge - 1) = *(edge + 1);
+		}
+
+		uint16_t bit = view->tail
+			? 0
+			: view->current_char_view[line_index] & view->current_char_mask;
+
+		*line.end = bit ? ON_BIT : NO_BIT;
+	}
+}
+
+#endif
+#endif
