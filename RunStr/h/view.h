@@ -27,14 +27,14 @@ typedef struct View {
 	uint16_t  tail;
 	uint16_t  size;
 	uint16_t  cell_count;
-	void      (*scroll)(struct View*);
+	void      (*scroll)(struct View*, size_t);
 
 } View;
 
 // Function prototypes
 //----------------------------------------------------------------------------------
-void View_scroll_solid (View *view);
-void View_scroll_split (View *view);
+void View_scroll_solid (View *view, size_t line_index);
+void View_scroll_split (View *view, size_t line_index);
 void View_update       (View *view);
 //----------------------------------------------------------------------------------
 // End of function prototypes
@@ -44,72 +44,34 @@ void View_update       (View *view);
 	// =============================================================================
 	// @@@ + View_scroll_solid
 	// =============================================================================
-	void View_scroll_solid(View *view)
+	void View_scroll_solid(View *view, size_t line_index)
 	{
-		uint16_t width = view->width;
+		BuffLine *buff_line = &view->buff_lines[line_index];
 
-		for (int line_index = 0; line_index < CHAR_H; line_index++)
-		{
-			BuffLine *buff_line = &view->buff_lines[line_index];
-			AttrLine *attr_line = &view->attr_lines[line_index];
-
-			memmove(
-				buff_line->start + 0,
-				buff_line->start + 1,
-				width - 1
-			);
-
-			uint16_t bit = view->tail
-				? 0
-				: view->current_char_view[line_index] & view->current_char_mask;
-
-			*buff_line->end = bit ? ON_BIT : NO_BIT;
-
-			for (int i = 0; i < view->width; i++)
-			{
-				*(attr_line->start + i) = *(buff_line->start + i) == ON_BIT
-					? ON_BIT_ATTR
-					: NO_BIT_ATTR;
-			}
-		}
+		memmove(
+			buff_line->start + 0,
+			buff_line->start + 1,
+			view->width - 1
+		);
 	}
 
 	// =============================================================================
 	// @@@ + View_scroll_split
 	// =============================================================================
-	void View_scroll_split(View *view)
+	void View_scroll_split(View *view, size_t line_index)
 	{
-		for (int line_index = 0; line_index < CHAR_H; line_index++)
+		BuffLine *buff_line = &view->buff_lines[line_index];
+
+		for (int char_index = 0; char_index < view->cell_count; char_index++)
 		{
-			BuffLine *buff_line = &view->buff_lines[line_index];
-			AttrLine *attr_line = &view->attr_lines[line_index];
+			memmove(
+				buff_line->start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
+				buff_line->start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
+				CHAR_W - 1
+			);
 
-			for (int char_index = 0; char_index < view->cell_count; char_index++)
-			{
-				memmove(
-					buff_line->start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
-					buff_line->start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
-					CHAR_W - 1
-				);
-
-				char *edge = buff_line->start + char_index * (CHAR_W + 1) + CHAR_W;
-				*(edge - 1) = *(edge + 1);
-			}
-
-			uint16_t bit = view->tail
-				? 0
-				: view->current_char_view[line_index] & view->current_char_mask;
-
-			*buff_line->end = bit ? ON_BIT : NO_BIT;
-
-			for (int i = 0; i < view->width; i++)
-			{
-				if (*(buff_line->start + i) == ON_BIT)
-					*(attr_line->start + i) =  ON_BIT_ATTR;
-				
-				if (*(buff_line->start + i) == NO_BIT)
-					*(attr_line->start + i) =  NO_BIT_ATTR;
-			}
+			char *edge = buff_line->start + char_index * (CHAR_W + 1) + CHAR_W;
+			*(edge - 1) = *(edge + 1);
 		}
 	}
 
@@ -143,8 +105,34 @@ void View_update       (View *view);
 		//
 		// Scroll one pixel left
 		//
-		view->scroll(view);
-		// sprintf(app->console->buff, "tail: %3d", view->tail);
+		for (int line_index = 0; line_index < CHAR_H; line_index++)
+		{
+			BuffLine *buff_line = &view->buff_lines[line_index];
+			AttrLine *attr_line = &view->attr_lines[line_index];
+
+			view->scroll(view, line_index);
+
+			//
+			// Set last bit in a cell
+			//
+			uint16_t bit = view->tail
+				? 0
+				: view->current_char_view[line_index] & view->current_char_mask;
+
+			*buff_line->end = bit ? ON_BIT : NO_BIT;
+
+			//
+			// Set colors
+			//
+			for (int i = 0; i < view->width; i++)
+			{
+				if (*(buff_line->start + i) == ON_BIT)
+					*(attr_line->start + i)  = ON_BIT_ATTR;
+
+				if (*(buff_line->start + i) == NO_BIT)
+					*(attr_line->start + i)  = NO_BIT_ATTR;
+			}
+		}
 
 		if (view->tail)
 		{
