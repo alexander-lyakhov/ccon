@@ -24,6 +24,9 @@
 #define char2view(ascii) (uint16_t*)state->font_buff + ((ascii) - 32) * CHAR_H
 #define eq(a, b) !strcmp((a), (b))
 
+#define STATE_IMPLEMENTATION
+#include "h/state.h"
+
 #define VIEW_IMPLEMENTATION
 #include "h/view.h"
 
@@ -179,15 +182,7 @@ void App_init_split(App *app, const char *message)
 void App_destroy(App *app)
 {
 	Console_mem_free(app->console);
-
-	if (app->state->font_buff)
-		free(app->state->font_buff);
-
-	if (app->state->message)
-		free(app->state->message);
-
-	app->state->font_buff   = NULL;
-	app->state->message     = NULL;
+	State_free(app->state);
 }
 
 // =============================================================================

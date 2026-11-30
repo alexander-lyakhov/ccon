@@ -1,11 +1,7 @@
 #ifndef VIEW_H__
 #define VIEW_H__
 
-typedef struct {
-	char *font_buff;
-	char *message;
-
-} State;
+#include "state.h"
 
 typedef struct {
 	char *start;
@@ -124,10 +120,6 @@ void View_update       (View *view);
 		view->scroll(view);
 		// sprintf(app->console->buff, "tail: %3d", view->tail);
 
-		//
-		// Decrease tail only in case if it is greater then 0
-		// If tail become 0 then view->current_char looks one byte ahead of app->message
-		//
 		if (view->tail)
 		{
 			if (--view->tail)
