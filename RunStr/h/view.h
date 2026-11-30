@@ -1,16 +1,24 @@
 #ifndef VIEW_H__
 #define VIEW_H__
 
+#include <minwindef.h>
 #include "state.h"
 
 typedef struct {
 	char *start;
 	char *end;
 
-} Line;
+} BuffLine;
+
+typedef struct {
+	WORD *start;
+	WORD *end;
+
+} AttrLine;
 
 typedef struct View {
-	Line      lines[CHAR_H];
+	BuffLine  buff_lines[CHAR_H];
+	AttrLine  attr_lines[CHAR_H];
 	State    *state;
 	char     *current_char;
 	uint16_t *current_char_view;
@@ -42,11 +50,12 @@ void View_update       (View *view);
 
 		for (int line_index = 0; line_index < CHAR_H; line_index++)
 		{
-			Line line = view->lines[line_index];
+			BuffLine *buff_line = &view->buff_lines[line_index];
+			AttrLine *attr_line = &view->attr_lines[line_index];
 
 			memmove(
-				line.start + 0,
-				line.start + 1,
+				buff_line->start + 0,
+				buff_line->start + 1,
 				width - 1
 			);
 
@@ -54,7 +63,14 @@ void View_update       (View *view);
 				? 0
 				: view->current_char_view[line_index] & view->current_char_mask;
 
-			*line.end = bit ? ON_BIT : NO_BIT;
+			*buff_line->end = bit ? ON_BIT : NO_BIT;
+
+			for (int i = 0; i < view->width; i++)
+			{
+				*(attr_line->start + i) = *(buff_line->start + i) == ON_BIT
+					? ON_BIT_ATTR
+					: NO_BIT_ATTR;
+			}
 		}
 	}
 
@@ -65,17 +81,18 @@ void View_update       (View *view);
 	{
 		for (int line_index = 0; line_index < CHAR_H; line_index++)
 		{
-			Line line = view->lines[line_index];
+			BuffLine *buff_line = &view->buff_lines[line_index];
+			AttrLine *attr_line = &view->attr_lines[line_index];
 
 			for (int char_index = 0; char_index < view->cell_count; char_index++)
 			{
 				memmove(
-					line.start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
-					line.start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
+					buff_line->start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
+					buff_line->start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
 					CHAR_W - 1
 				);
 
-				char *edge = line.start + char_index * (CHAR_W + 1) + CHAR_W;
+				char *edge = buff_line->start + char_index * (CHAR_W + 1) + CHAR_W;
 				*(edge - 1) = *(edge + 1);
 			}
 
@@ -83,7 +100,16 @@ void View_update       (View *view);
 				? 0
 				: view->current_char_view[line_index] & view->current_char_mask;
 
-			*line.end = bit ? ON_BIT : NO_BIT;
+			*buff_line->end = bit ? ON_BIT : NO_BIT;
+
+			for (int i = 0; i < view->width; i++)
+			{
+				if (*(buff_line->start + i) == ON_BIT)
+					*(attr_line->start + i) =  ON_BIT_ATTR;
+				
+				if (*(buff_line->start + i) == NO_BIT)
+					*(attr_line->start + i) =  NO_BIT_ATTR;
+			}
 		}
 	}
 

@@ -19,6 +19,8 @@
 #define BIT_MASK 0b1000000000000000
 #define ON_BIT '#'
 #define NO_BIT '.'
+#define ON_BIT_ATTR 0x07
+#define NO_BIT_ATTR 0x08
 #define DELAY 33000
 
 #define char2view(ascii) (uint16_t*)state->font_buff + ((ascii) - 32) * CHAR_H
@@ -118,10 +120,15 @@ void App_init_solid(App *app, const char *message)
 	//
 	for (int i = 0; i < CHAR_H; i++)
 	{
-		view->lines[i].start = app->console->buff + app->console->width * (screen_y + i) + screen_x;
-		view->lines[i].end   = view->lines[i].start + scroll_width - 1;
+	    size_t start = app->console->width * (screen_y + i) + screen_x;
 
-		memset(view->lines[i].start, NO_BIT, scroll_width);
+		view->buff_lines[i].start = app->console->buff + start;
+		view->buff_lines[i].end   = view->buff_lines[i].start + scroll_width - 1;
+
+		view->attr_lines[i].start = app->console->attrs + start;
+		view->attr_lines[i].end   = view->attr_lines[i].start + scroll_width - 1;
+
+		memset(view->buff_lines[i].start, NO_BIT, scroll_width);
 	}
 }
 
@@ -162,13 +169,18 @@ void App_init_split(App *app, const char *message)
 	//
 	for (int i = 0; i < CHAR_H; i++)
 	{
-		view->lines[i].start = app->console->buff + app->console->width * (screen_y + i) + screen_x;
-		view->lines[i].end   = view->lines[i].start + scroll_width - 1;
+		size_t start = app->console->width * (screen_y + i) + screen_x;
+
+		view->buff_lines[i].start = app->console->buff + app->console->width * (screen_y + i) + screen_x;
+		view->buff_lines[i].end   = view->buff_lines[i].start + scroll_width - 1;
+
+		view->attr_lines[i].start = app->console->attrs + start;
+		view->attr_lines[i].end   = view->attr_lines[i].start + scroll_width - 1;
 
 		for (int char_index = 0; char_index < view->cell_count; char_index++)
 		{
 			memset(
-				view->lines[i].start + char_index * CHAR_W + char_index,
+				view->buff_lines[i].start + char_index * CHAR_W + char_index,
 				NO_BIT,
 				CHAR_W
 			);
@@ -329,7 +341,7 @@ int main(int argc, const char *argv[])
 	while (App_listen(&app))
 	{
 		View_update(app.view);
-		Console_render_buff(&console);
+		Console_render(&console);
 		usleep(DELAY);
 	}
 	
