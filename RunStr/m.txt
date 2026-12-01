@@ -1,0 +1,11 @@
+#include <stdio.h>
+
+#define LOOP_TO(__n, __it) __LOOP_TO(__n, __it,)
+#define __LOOP_TO(__n, __it, __)  do {\
+    for (int __##__it = 0; __##__it < (__n); __##__it++) {
+
+#define LOOP_FROM(__n, __it) __LOOP_FROM(__n, __it,)
+#define __LOOP_FROM(__n, __it, __)  do {\
+    for (int __##__it = __n; __##__it > 00; __##__it--) {
+
+#define END_LOOP }} while(0);
