@@ -279,6 +279,7 @@ uint8_t App_check_args(App *app, int argc, const char **argv)
 				printf("%-24s %-20s\n", "-h, --help", "Show help");
 				printf("%-24s %-20s\n", "-s, --split", "Split indicator");
 				printf("%-24s %-20s\n", "-t, --text [text]", "Define text to display");
+				printf("%-24s %-20s\n", "-c, --color", "Different colors for background and text");
 			
 				return 0;
 			}
