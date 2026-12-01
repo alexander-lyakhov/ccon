@@ -27,14 +27,14 @@ typedef struct View {
 	uint16_t  tail;
 	uint16_t  size;
 	uint16_t  cell_count;
-	void      (*scroll)(struct View*, size_t);
+	void      (*scroll)(struct View*, BuffLine*);
 
 } View;
 
 // Function prototypes
 //----------------------------------------------------------------------------------
-void View_scroll_solid (View *view, size_t line_index);
-void View_scroll_split (View *view, size_t line_index);
+void View_scroll_solid (View *view, BuffLine *buff_line);
+void View_scroll_split (View *view, BuffLine *buff_line);
 void View_update       (View *view);
 //----------------------------------------------------------------------------------
 // End of function prototypes
@@ -44,10 +44,8 @@ void View_update       (View *view);
 	// =============================================================================
 	// @@@ + View_scroll_solid
 	// =============================================================================
-	void View_scroll_solid(View *view, size_t line_index)
+	void View_scroll_solid(View *view, BuffLine *buff_line)
 	{
-		BuffLine *buff_line = &view->buff_lines[line_index];
-
 		memmove(
 			buff_line->start + 0,
 			buff_line->start + 1,
@@ -58,10 +56,8 @@ void View_update       (View *view);
 	// =============================================================================
 	// @@@ + View_scroll_split
 	// =============================================================================
-	void View_scroll_split(View *view, size_t line_index)
+	void View_scroll_split(View *view, BuffLine *buff_line)
 	{
-		BuffLine *buff_line = &view->buff_lines[line_index];
-
 		for (int char_index = 0; char_index < view->cell_count; char_index++)
 		{
 			memmove(
@@ -110,7 +106,7 @@ void View_update       (View *view);
 			BuffLine *buff_line = &view->buff_lines[line_index];
 			AttrLine *attr_line = &view->attr_lines[line_index];
 
-			view->scroll(view, line_index);
+			view->scroll(view, buff_line);
 
 			//
 			// Set last bit in a cell

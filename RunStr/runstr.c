@@ -19,9 +19,9 @@
 #define BIT_MASK 0b1000000000000000
 #define ON_BIT '#'
 #define NO_BIT '.'
-#define ON_BIT_ATTR 0x0A
-#define NO_BIT_ATTR 0x03
-#define DELAY 33000
+#define ON_BIT_ATTR 0x07
+#define NO_BIT_ATTR 0x08
+#define DELAY 33300
 
 #define char2view(ascii) (uint16_t*)state->font_buff + ((ascii) - 32) * CHAR_H
 #define eq(a, b) !strcmp((a), (b))
@@ -295,7 +295,13 @@ uint8_t App_check_args(App *app, int argc, const char **argv)
 				continue;
 			}
 
-			fprintf(stderr, "Unknown argument: %s", argv[i]);
+			if (eq(argv[i], "-c") || eq(argv[i], "--color"))
+			{
+				app->state->use_color = 1;
+				continue;
+			}
+
+			fprintf(stderr, "Unknown flag: %s", argv[i]);
 
 			return 0;
 		}
@@ -341,7 +347,11 @@ int main(int argc, const char *argv[])
 	while (App_listen(&app))
 	{
 		View_update(app.view);
-		Console_render(&console);
+
+		app.state->use_color
+			? Console_render(&console)
+			: Console_render_buff(&console);
+
 		usleep(DELAY);
 	}
 	

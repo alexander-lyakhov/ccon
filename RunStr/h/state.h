@@ -1,9 +1,12 @@
 #ifndef STATE_H__
 #define STATE_H__
 
+#include <stdint.h>
+
 typedef struct {
 	char *font_buff;
 	char *message;
+	uint8_t use_color;
 
 } State;
 
