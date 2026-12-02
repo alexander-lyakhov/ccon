@@ -7,6 +7,10 @@
 
 typedef wchar_t WCHR;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct _Console {
 	HANDLE handle;
 	CONSOLE_SCREEN_BUFFER_INFO csbi;
@@ -41,6 +45,10 @@ void    Console_render_buff  (Console *console);
 void    Console_render_buffW (Console *console);
 void    Console_render_attrs (Console *console);
 
+#ifdef __cplusplus
+}
+#endif
+
 // #define CONSOLE_IMPLEMENTATION
 #ifdef CONSOLE_IMPLEMENTATION
 
@@ -71,7 +79,7 @@ static Console* _Console_create()
 	uint16_t height = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
 	uint16_t size   = width * height;
 
-	Console *console     = malloc(sizeof(Console));
+	Console *console     = (Console*)malloc(sizeof(Console));
 	console->handle      = handle;
 	console->csbi        = csbi;
 	console->cfi         = cfi;
@@ -125,13 +133,13 @@ void Console_mem_alloc(Console *console) {
 static void _Console_mem_alloc(Console *console)
 {
 	console->buff  = malloc(console->size * sizeof(char));
-	console->attrs = malloc(console->size * sizeof(WORD));
+	console->attrs = (WORD*)malloc(console->size * sizeof(WORD));
 }
 
 static void _Console_mem_allocW(Console *console)
 {
-	console->buff  = malloc(console->size * sizeof(WCHR));
-	console->attrs = malloc(console->size * sizeof(WORD));
+	console->buff  = (void*)malloc(console->size * sizeof(WCHR));
+	console->attrs = (WORD*)malloc(console->size * sizeof(WORD));
 }
 
 // =============================================================================
@@ -143,8 +151,8 @@ void Console_mem_fill(Console *console, const void *fillchar, WORD attr) {
 
 static void _Console_mem_fill(Console *console, const void *fillchar, WORD attr)
 {
-	char *b = console->buff;
-	WORD *a = console->attrs;
+	char *b = (char*)console->buff;
+	WORD *a = (WORD*)console->attrs;
 
 	for (size_t i = 0; i < console->size; i++)
 	{
@@ -155,8 +163,8 @@ static void _Console_mem_fill(Console *console, const void *fillchar, WORD attr)
 
 static void _Console_mem_fillW(Console *console, const void *fillchar, WORD attr)
 {
-	WCHR *b = console->buff;
-	WORD *a = console->attrs;
+	WCHR *b = (WCHR*)console->buff;
+	WORD *a = (WORD*)console->attrs;
 
 	for (size_t i = 0; i < console->size; i++)
 	{
@@ -238,7 +246,7 @@ void Console_render_buff(Console *console)
 {
 	WriteConsoleOutputCharacter(
 		console->handle,
-		console->buff,
+		(char*)console->buff,
 		console->size,
 		(COORD){0, 0},
 		&console->written
