@@ -3,6 +3,7 @@
 
 #include <minwindef.h>
 #include "macros.h"
+#include "defs.h"
 #include "state.h"
 
 typedef struct {
@@ -26,7 +27,6 @@ typedef struct View {
 	uint16_t  current_char_mask;
 	uint16_t  width;
 	uint16_t  tail;
-	uint16_t  size;
 	uint16_t  cell_count;
 	void      (*scroll)(struct View*, BuffLine*);
 
