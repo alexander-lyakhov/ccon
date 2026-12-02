@@ -128,7 +128,10 @@ void App_init_solid(App *app, const char *message)
 		view->attr_lines[i].start = app->console->attrs + start;
 		view->attr_lines[i].end   = view->attr_lines[i].start + scroll_width - 1;
 
-		memset(view->buff_lines[i].start, NO_BIT, scroll_width);
+		// memset(view->buff_lines[i].start, NO_BIT, scroll_width);
+		View_init_line_solid(
+			view->buff_lines[i].start
+		);
 	}
 }
 
@@ -177,14 +180,9 @@ void App_init_split(App *app, const char *message)
 		view->attr_lines[i].start = app->console->attrs + start;
 		view->attr_lines[i].end   = view->attr_lines[i].start + scroll_width - 1;
 
-		for (int char_index = 0; char_index < view->cell_count; char_index++)
-		{
-			memset(
-				view->buff_lines[i].start + char_index * CHAR_W + char_index,
-				NO_BIT,
-				CHAR_W
-			);
-		}
+		View_init_line_split(
+			view->buff_lines[i].start
+		);
 	}
 }
 

@@ -42,6 +42,12 @@ void View_update       (View *view);
 
 #ifdef VIEW_IMPLEMENTATION
 
+#define View_init_line_solid(__ptr) memset((__ptr), NO_BIT, scroll_width);
+#define View_init_line_split(__ptr) \
+	LOOP_TO(view->cell_count, char_index) \
+		memset( (__ptr) + char_index * (CHAR_W + 1), NO_BIT, CHAR_W ); \
+	END_LOOP \
+
 	// =============================================================================
 	// @@@ + View_scroll_solid
 	// =============================================================================
