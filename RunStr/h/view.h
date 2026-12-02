@@ -125,13 +125,14 @@ void View_update       (View *view);
 			//
 			// Set colors
 			//
-			LOOP_TO (view->cell_count, i)
+			for (int i = 0; i < view->width; i++)
+			{
 				if (*(buff_line->start + i) == ON_BIT)
 					*(attr_line->start + i)  = ON_BIT_ATTR;
 
 				if (*(buff_line->start + i) == NO_BIT)
 					*(attr_line->start + i)  = NO_BIT_ATTR;
-			END_LOOP
+			}
 		END_LOOP
 
 		if (view->tail)
