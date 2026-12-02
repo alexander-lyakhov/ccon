@@ -5,7 +5,17 @@
 #define CURSOR_HIDE(env) cursorInfo.bVisible = 0; SetConsoleCursorInfo((env)->console->handle, &cursorInfo);
 #define CURSOR_SHOW(env) cursorInfo.bVisible = 1; SetConsoleCursorInfo((env)->console->handle, &cursorInfo);
 
-#define LOOP_TO (value) for (size_t index = 0; index < (value); index++)
+#define LOOP_FOR (__value) for (size_t index = 0; index < (__value); index++)
+
+#define LOOP_TO(__n, __it) __LOOP_TO(__n, __it,)
+#define __LOOP_TO(__n, __it, __)  do {\
+    for (int __##__it = 0; __##__it < (__n); __##__it++) {
+
+#define LOOP_FROM(__n, __it) __LOOP_FROM(__n, __it,)
+#define __LOOP_FROM(__n, __it, __)  do {\
+    for (int __##__it = __n; __##__it > 00; __##__it--) {
+
+#define END_LOOP }} while(0);
 
 #define PUSH_ADDR(addr) void *tmp = (addr);
 #define  POP_ADDR(addr) (addr) = tmp;

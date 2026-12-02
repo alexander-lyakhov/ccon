@@ -2,6 +2,7 @@
 #define VIEW_H__
 
 #include <minwindef.h>
+#include "macros.h"
 #include "state.h"
 
 typedef struct {
@@ -58,8 +59,7 @@ void View_update       (View *view);
 	// =============================================================================
 	void View_scroll_split(View *view, BuffLine *buff_line)
 	{
-		for (int char_index = 0; char_index < view->cell_count; char_index++)
-		{
+		LOOP_TO (view->cell_count, char_index)
 			memmove(
 				buff_line->start + char_index * (CHAR_W + 1) + 0, // line.start + char_index * CHAR_W + char_index + 0,
 				buff_line->start + char_index * (CHAR_W + 1) + 1, // line.start + char_index * CHAR_W + char_index + 1,
@@ -68,7 +68,7 @@ void View_update       (View *view);
 
 			char *edge = buff_line->start + char_index * (CHAR_W + 1) + CHAR_W;
 			*(edge - 1) = *(edge + 1);
-		}
+		END_LOOP
 	}
 
 	// =============================================================================
@@ -101,8 +101,7 @@ void View_update       (View *view);
 		//
 		// Scroll one pixel left
 		//
-		for (int line_index = 0; line_index < CHAR_H; line_index++)
-		{
+		LOOP_TO (CHAR_H, line_index)
 			BuffLine *buff_line = &view->buff_lines[line_index];
 			AttrLine *attr_line = &view->attr_lines[line_index];
 
@@ -120,15 +119,14 @@ void View_update       (View *view);
 			//
 			// Set colors
 			//
-			for (int i = 0; i < view->width; i++)
-			{
+			LOOP_TO (view->cell_count, i)
 				if (*(buff_line->start + i) == ON_BIT)
 					*(attr_line->start + i)  = ON_BIT_ATTR;
 
 				if (*(buff_line->start + i) == NO_BIT)
 					*(attr_line->start + i)  = NO_BIT_ATTR;
-			}
-		}
+			END_LOOP
+		END_LOOP
 
 		if (view->tail)
 		{
