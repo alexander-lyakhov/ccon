@@ -1,9 +1,6 @@
 #ifndef DEFS_H__
 #define DEFS_H__
 
-#define SEEK_OFFSET 17
-#define DEFAULT_FB_SIZE 768
-#define TARGET_FB_SIZE 3072
 #define DEFAULT_CHAR_W 8
 #define DEFAULT_CHAR_H 8
 #define CHAR_W 16

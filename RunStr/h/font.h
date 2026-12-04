@@ -1,18 +1,20 @@
 #ifndef FONT_H__
 #define FONT_H__
 
-#include <stdint.h>
-
 // API
 //------------------------------------------------------------------------------
 void* Font_load(const char *filename);
+void* Font_free();
 //------------------------------------------------------------------------------
 //
 
 #ifdef FONT_IMPLEMENTATION
 
-#include "defs.h"
-#include "state.h"
+#define SEEK_OFFSET 17
+#define DEFAULT_FB_SIZE 768
+#define TARGET_FB_SIZE 3072
+
+static char *font_buff = NULL;
 
 // =============================================================================
 // @@@ + Font_load
@@ -25,8 +27,7 @@ void* Font_load(const char *filename)
 
 	fseek(fp, SEEK_OFFSET, SEEK_SET); // seek 17 bytes forward
 
-	// state->font_buff = malloc(TARGET_FB_SIZE);
-	char *font_buff = malloc(TARGET_FB_SIZE);
+	font_buff = malloc(TARGET_FB_SIZE);
 
 	char byte = 0;
 
@@ -55,6 +56,19 @@ void* Font_load(const char *filename)
 	}
 
 	fclose(fp);
+
+	return font_buff;
+}
+
+// =============================================================================
+// @@@ + Font_free
+// =============================================================================
+void* Font_free()
+{
+	if (font_buff)
+		free(font_buff);
+	
+	font_buff = NULL;
 
 	return font_buff;
 }

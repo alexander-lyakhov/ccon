@@ -8,11 +8,11 @@
 #include "h/macros.h"
 #include "h/defs.h"
 
-#define STATE_IMPLEMENTATION
-#include "h/state.h"
-
 #define FONT_IMPLEMENTATION
 #include "h/font.h"
+
+#define STATE_IMPLEMENTATION
+#include "h/state.h"
 
 #define VIEW_IMPLEMENTATION
 #include "h/view.h"
@@ -239,11 +239,15 @@ int main(int argc, const char *argv[])
 	Console console = Console_create();
 	Console_mem_fill(&console, " ", 0x07);
 
-	State state = { 0 };
+	State state = {
+		.font_buff = Font_load("DB_fnt.$C"),
+		.message   = NULL,
+	};
 
-	View view   = { 0 };
-	view.state  = &state;
-	view.scroll = View_scroll_solid;
+	View view = {
+		.state  = &state,
+		.scroll = View_scroll_solid,
+	};
 
 	App app = {
 		.state            = &state,
@@ -252,11 +256,11 @@ int main(int argc, const char *argv[])
 		.get_scroll_width = App_get_scroll_width_solid,
 	};
 
+	if (!state.font_buff)
+		App_exit(&app, 1, "File open Error");
+
 	if (!App_check_args(&app, argc, argv))
 		App_exit(&app, 0, "");
-
-	if (!State_set_font(app.state, Font_load("DB_fnt.$C")))
-		App_exit(&app, 1, "File open Error");
 	
 	CURSOR_INIT(&app);
 	CURSOR_HIDE(&app);
