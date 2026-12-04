@@ -12,11 +12,21 @@ typedef struct {
 
 // Function prototypes
 //----------------------------------------------------------------------------------
-void State_free(State *state);
+void* State_set_font (State *state, void *font);
+void  State_free     (State *state);
 //----------------------------------------------------------------------------------
 // End of function prototypes
 
 #ifdef STATE_IMPLEMENTATION
+
+// =============================================================================
+// @@@ + State_set_font
+// =============================================================================
+void* State_set_font(State *state, void *font)
+{
+	state->font_buff = font;
+	return font;
+}
 
 // =============================================================================
 // @@@ + State_free

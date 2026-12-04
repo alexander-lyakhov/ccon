@@ -11,6 +11,9 @@
 #define STATE_IMPLEMENTATION
 #include "h/state.h"
 
+#define FONT_IMPLEMENTATION
+#include "h/font.h"
+
 #define VIEW_IMPLEMENTATION
 #include "h/view.h"
 
@@ -25,51 +28,6 @@ typedef struct App {
 	size_t (*get_scroll_width)(struct App*, size_t);
 
 } App;
-
-// =============================================================================
-// @@@ + App_load_font
-// =============================================================================
-uint8_t App_load_font(App *app, const char *filename)
-{
-	State *state = app->state;
-	FILE *fp = fopen(filename, "rb");
-
-	if (!fp) return 0;
-
-	fseek(fp, SEEK_OFFSET, SEEK_SET); // seek 17 bytes forward
-
-	state->font_buff = malloc(TARGET_FB_SIZE);
-
-	char byte = 0;
-
-	for(uint16_t *p = (uint16_t*)state->font_buff; ; p += 2)
-	{
-		int byte = fgetc(fp);
-
-		if (byte == EOF) break;
-
-		*p = 0;
-
-		for (int i = 0; i < DEFAULT_CHAR_W; i++)
-		{
-			char bit = (byte & 128) ? 1 : 0;
-
-			*p <<= 1;
-			*p |= bit;
-
-			*p <<= 1;
-			*p |= bit;
-			
-			byte <<= 1;
-		}
-		
-		*(p + 1) = *p;
-	}
-
-	fclose(fp);
-
-	return 1;
-}
 
 // =============================================================================
 // @@@ + App_get_scroll_width_solid
@@ -297,7 +255,7 @@ int main(int argc, const char *argv[])
 	if (!App_check_args(&app, argc, argv))
 		App_exit(&app, 0, "");
 
-	if (!App_load_font(&app, "DB_fnt.$C"))
+	if (!State_set_font(app.state, Font_load("DB_fnt.$C")))
 		App_exit(&app, 1, "File open Error");
 	
 	CURSOR_INIT(&app);
