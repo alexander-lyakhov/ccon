@@ -7,6 +7,26 @@
 
 #define ARRAY_SIZE(arr) sizeof(arr) / sizeof(*arr)
 
+typedef union {
+	int    i;
+	float  f;
+	double d;
+	char*  s;
+	
+} TableCellData;
+
+typedef struct Field {
+	void (*get)(struct TableCell*);
+	TableCellData data;
+
+} TableCell;
+
+
+int    TableCell_geti(TableCell *cell) { return cell->data.i; }
+float  TableCell_getf(TableCell *cell) { return cell->data.f; }
+double TableCell_getd(TableCell *cell) { return cell->data.d; }
+char*  TableCell_gets(TableCell *cell) { return cell->data.s; }
+
 typedef struct {
 	char *title;
 	char *format_title;
@@ -14,17 +34,17 @@ typedef struct {
 	uint16_t width;
 
 } TableHeader;
-
+/*
 typedef struct {
 	const char *title;
 	float value;
 
 } TableRow;
-
+*/
 typedef struct {
 	TableHeader *header;
-	uint16_t column_count;
-	uint16_t row_count;
+	uint16_t cols;
+	uint16_t rows;
 	uint16_t width;
 	char *title;
 	char *row_separator;
@@ -62,7 +82,7 @@ void Table_print_header(Table *table)
 {
 	TableHeader *th = table->header;
 
-	for (int i = 0; i < table->columns; i++)
+	for (int i = 0; i < table->cols; i++)
 		printf(th[i].format_title, th[i].width, th[i].title);
 }
 
@@ -82,11 +102,11 @@ void Table_print_separator(Table *table)
 // =============================================================================
 void Table_print_rows(Table *table)
 {
-	for (int row_index = 0; row_index < table->row_count row_index++)
+	for (int row_index = 0; row_index < table->rows; row_index++)
 	{
-		TableRow *row = table->rows[row_index];
+		// TableRow *row = table->rows[row_index];
 
-		for (int col_index = 0; col_index < table->columns; col_index++)
+		for (int col_index = 0; col_index < table->cols; col_index++)
 		{
 			// printf(table->header[col].format_value, row[col_index].)
 		}
@@ -102,7 +122,7 @@ void Table_print(Table *table)
     // Table_print_separator(table);
 	Table_print_header(table);
 	Table_print_separator(table);
-	Table_print_rows(table);
+	// Table_print_rows(table);
 }
 
 // =============================================================================
@@ -110,7 +130,7 @@ void Table_print(Table *table)
 // =============================================================================
 void Table_init(Table *table)
 {
-	for (int i = 0; i < table->columns; i++)
+	for (int i = 0; i < table->cols; i++)
 		table->width += table->header[i].width;
 	
 	table->row_separator = malloc(table->width);
@@ -147,7 +167,7 @@ int main()
 		}
 	};
 
-	TableRow rows[] = {
+	/*TableRow rows[] = {
 		{
 			.title = "Квартплата",
 			.value = 539,
@@ -164,12 +184,19 @@ int main()
 			.title = "ЭлектроЭнергия",
 			.value = 246.24,
 		}
+	};*/
+
+	TableCell fields[] = {
+		{
+			.get = TableCell_gets,
+			.data = {.s = "Квартплата"}
+		},
 	};
 
 	Table table = {
 		.header        = header,
-		.column_count  = ARRAY_SIZE(header),
-		.row_count     = ARRAY_SIZE(rows),
+		.cols          = ARRAY_SIZE(header),
+		.rows          = ARRAY_SIZE(rows),
 		.width         = 0,
 		.title         = "Payments",
 		.row_separator = NULL,
