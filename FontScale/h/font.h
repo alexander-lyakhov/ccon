@@ -11,19 +11,18 @@ void* Font_fill_char_buff(char ascii);
 
 #ifdef FONT_IMPLEMENTATION
 
-#define DEFAULT_CHAR_W 8
-#define DEFAULT_CHAR_H 8
 #define CHAR_W 8
 #define CHAR_H 8
 #define SEEK_OFFSET 17
-#define DEFAULT_FB_SIZE 768
-#define TARGET_FB_SIZE 3072
+#define FB_SIZE 768
+#define SCALE_FACTOR 2
 #define BIT_MASK 0b10000000
 
-#define char2view(ascii) font_buff + ((ascii) - 32) * CHAR_H
+#define char2address(ascii) font_buff + ((ascii) - 32) * CHAR_H
 
 static char *font_buff = NULL;
 static char *char_buff = NULL;
+static char *view_buff = NULL;
 
 // =============================================================================
 // @@@ + Font_load
@@ -36,8 +35,9 @@ void* Font_load(const char *filename)
 
 	fseek(fp, SEEK_OFFSET, SEEK_SET); // seek 17 bytes forward
 
-	font_buff = malloc(TARGET_FB_SIZE);
+	font_buff = malloc(FB_SIZE);
 	char_buff = malloc(CHAR_W * CHAR_H);
+	view_buff = malloc(CHAR_W * CHAR_H * SCALE_FACTOR * CHAR_W * CHAR_H);
 
 	char byte = 0;
 
@@ -49,7 +49,7 @@ void* Font_load(const char *filename)
 
 		*p = 0;
 
-		for (int i = 0; i < DEFAULT_CHAR_W; i++)
+		for (int i = 0; i < CHAR_W; i++)
 		{
 			char bit = (byte & BIT_MASK) ? 1 : 0;
 
@@ -75,9 +75,13 @@ void* Font_free()
 
 	if (char_buff)
 		free(char_buff);
+
+	if (view_buff)
+		free(view_buff);
 	
 	font_buff = NULL;
 	char_buff = NULL;
+	view_buff = NULL;
 
 	return font_buff;
 }
@@ -92,7 +96,7 @@ void* Font_fill_char_buff(char ascii)
 	if (!char_buff) return NULL;
 
 	int index = 0;
-	char *p = char2view(ascii);
+	char *p = char2address(ascii);
 
 	for (int row = 0; row < CHAR_H; row++)
 	{
