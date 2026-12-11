@@ -15,6 +15,7 @@
 typedef struct {
 	Console *console;
 	char *font_buff;
+	char *char_buff;
 } App;
 
 // =============================================================================
@@ -42,9 +43,18 @@ void App_exit(App *app, uint8_t exit_code, const char *message)
 // =============================================================================
 // @@@ + App_render_char
 // =============================================================================
-void App_render_char(App *app, char _char)
+void App_render_char(App *app)
 {
-	printf("%c\n", _char);
+	Console *console = app->console;
+
+	for (int i = 0; i < CHAR_H; i++)
+		WriteConsoleOutputCharacter(
+			console->handle,
+			app->char_buff + i * CHAR_W,
+			CHAR_W,
+			(COORD){0, i},
+			&console->written
+		);
 }
 
 // =============================================================================
@@ -61,7 +71,16 @@ uint8_t App_listen(App *app)
 		char key = _getch();
 		if (key == 27) return 0;
 
-		App_render_char(app, key);
+		if (key == 0 || key == 224)
+		{
+		    _getch();
+			return 1;
+		}
+
+		app->char_buff = Font_fill_char_buff(key);
+		
+		if (app->char_buff)
+			App_render_char(app);
 	}
 	return 1;
 }
@@ -71,7 +90,7 @@ int main()
 	system("cls");
 
 	Console console = Console_create();
-	Console_mem_fill(&console, "%", 0x30);
+	Console_mem_fill(&console, " ", 0x07);
 
 	App app = {
 		.console = &console,

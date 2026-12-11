@@ -5,6 +5,7 @@
 //------------------------------------------------------------------------------
 void* Font_load(const char *filename);
 void* Font_free();
+void* Font_fill_char_buff(char ascii);
 //------------------------------------------------------------------------------
 //
 
@@ -12,13 +13,17 @@ void* Font_free();
 
 #define DEFAULT_CHAR_W 8
 #define DEFAULT_CHAR_H 8
-#define CHAR_W 16
-#define CHAR_H 16
+#define CHAR_W 8
+#define CHAR_H 8
 #define SEEK_OFFSET 17
 #define DEFAULT_FB_SIZE 768
 #define TARGET_FB_SIZE 3072
+#define BIT_MASK 0b10000000
+
+#define char2view(ascii) font_buff + ((ascii) - 32) * CHAR_H
 
 static char *font_buff = NULL;
+static char *char_buff = NULL;
 
 // =============================================================================
 // @@@ + Font_load
@@ -32,10 +37,11 @@ void* Font_load(const char *filename)
 	fseek(fp, SEEK_OFFSET, SEEK_SET); // seek 17 bytes forward
 
 	font_buff = malloc(TARGET_FB_SIZE);
+	char_buff = malloc(CHAR_W * CHAR_H);
 
 	char byte = 0;
 
-	for(uint16_t *p = (uint16_t*)font_buff; ; p += 2)
+	for(char *p = font_buff; ; p++)
 	{
 		int byte = fgetc(fp);
 
@@ -45,18 +51,13 @@ void* Font_load(const char *filename)
 
 		for (int i = 0; i < DEFAULT_CHAR_W; i++)
 		{
-			char bit = (byte & 128) ? 1 : 0;
-
-			*p <<= 1;
-			*p |= bit;
+			char bit = (byte & BIT_MASK) ? 1 : 0;
 
 			*p <<= 1;
 			*p |= bit;
 			
 			byte <<= 1;
 		}
-		
-		*(p + 1) = *p;
 	}
 
 	fclose(fp);
@@ -71,10 +72,38 @@ void* Font_free()
 {
 	if (font_buff)
 		free(font_buff);
+
+	if (char_buff)
+		free(char_buff);
 	
 	font_buff = NULL;
+	char_buff = NULL;
 
 	return font_buff;
+}
+
+// =============================================================================
+// @@@ + Font_fill_char_buff
+// =============================================================================
+void* Font_fill_char_buff(char ascii)
+{
+	// printf("%c\n", ascii);
+
+	if (!char_buff) return NULL;
+
+	int index = 0;
+	char *p = char2view(ascii);
+
+	for (int row = 0; row < CHAR_H; row++)
+	{
+		for (int i = 0, mask = BIT_MASK; mask; i++)
+		{
+			char_buff[index++] = (*p & mask) ? '#' : ' ';
+			mask >>= 1;
+		}
+		p++;
+	}
+	return char_buff;
 }
 
 #endif
