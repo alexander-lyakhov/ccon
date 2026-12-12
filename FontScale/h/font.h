@@ -17,7 +17,7 @@
 	void* Font_alloc();
 	void* Font_load(Font *font, const char *filename);
 	void* Font_free(Font *font);
-	void* Font_get_view_from_char(Font *font, int ascii);
+	void* Font_get_view_from_char(Font *font, char ascii);
 
 	//---------------------------------------------------
 
@@ -35,7 +35,7 @@
 	#define SCALE_FACTOR 4
 	#define BIT_MASK 0b10000000
 
-	#define char2address(ascii) font->font_buff + ((ascii) - 32) * CHAR_H
+	#define char2address(ascii) (font)->font_buff + ((ascii) - 32) * CHAR_H
 
 	// =============================================================================
 	// @@@ + Font_alloc
@@ -47,6 +47,7 @@
 		font->font_buff = NULL;
 		font->char_buff = NULL;
 		font->view_buff = NULL;
+
 		font->view_width = CHAR_W * SCALE_FACTOR;
 		font->view_height = CHAR_H * SCALE_FACTOR;
 
@@ -171,7 +172,7 @@
 	// =============================================================================
 	// @@@ + Font_get_view_from_char
 	// =============================================================================
-	void* Font_get_view_from_char(Font *font, int ascii)
+	void* Font_get_view_from_char(Font *font, char ascii)
 	{
 		Font_fill_char_buff(font, ascii);
 		Font_scale(font);
