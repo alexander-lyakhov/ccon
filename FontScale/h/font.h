@@ -37,7 +37,7 @@ void* Font_load(const char *filename)
 
 	font_buff = malloc(FB_SIZE);
 	char_buff = malloc(CHAR_W * CHAR_H);
-	view_buff = malloc(CHAR_W * CHAR_H * SCALE_FACTOR * CHAR_W * CHAR_H);
+	view_buff = malloc(CHAR_W * SCALE_FACTOR * CHAR_H * SCALE_FACTOR);
 
 	char byte = 0;
 
@@ -108,6 +108,13 @@ void* Font_fill_char_buff(char ascii)
 		p++;
 	}
 	return char_buff;
+}
+
+// =============================================================================
+// @@@ + Font_scale
+// =============================================================================
+void* Font_scale()
+{
 }
 
 #endif

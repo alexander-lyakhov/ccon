@@ -16,6 +16,7 @@ typedef struct {
 	Console *console;
 	char *font_buff;
 	char *char_buff;
+	char *view_buff;
 } App;
 
 // =============================================================================
