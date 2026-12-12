@@ -14,9 +14,8 @@
 
 typedef struct {
 	Console *console;
-	char *font_buff;
-	char *char_buff;
-	char *view_buff;
+	Font *font;
+
 } App;
 
 // =============================================================================
@@ -25,7 +24,7 @@ typedef struct {
 void App_free(App *app)
 {
 	Console_mem_free(app->console);
-	app->font_buff = Font_free();
+	app->font = Font_free(app->font);
 }
 
 // =============================================================================
@@ -48,21 +47,11 @@ void App_render_char(App *app)
 {
 	Console *console = app->console;
 
-	/*
-	for (int i = 0; i < CHAR_H; i++)
+	for (int i = 0; i < app->font->view_height; i++)
 		WriteConsoleOutputCharacter(
 			console->handle,
-			app->char_buff + i * CHAR_W,
-			CHAR_W,
-			(COORD){0, i},
-			&console->written
-		);
-	*/
-	for (int i = 0; i < view_height; i++)
-		WriteConsoleOutputCharacter(
-			console->handle,
-			app->view_buff + i * view_width,
-			view_width,
+			app->font->view_buff + i * app->font->view_width,
+			app->font->view_width,
 			(COORD){0, i},
 			&console->written
 		);
@@ -73,11 +62,7 @@ void App_render_char(App *app)
 // =============================================================================
 uint8_t App_listen(App *app)
 {
-	/*if (Console_check_resize(app->console))
-		return App_resize(app);*/
-
 	if (_kbhit())
-	// if (1)
 	{
 		char key = _getch();
 		if (key == 27) return 0;
@@ -88,14 +73,8 @@ uint8_t App_listen(App *app)
 			return 1;
 		}
 
-		app->char_buff = Font_fill_char_buff(key);
-		
-		if (app->char_buff)
-		{
-		    app->view_buff = Font_scale();
-		    // Font_print();
+		if (Font_get_view_from_char(app->font, key))
 			App_render_char(app);
-		}
 	}
 	return 1;
 }
@@ -109,10 +88,10 @@ int main()
 
 	App app = {
 		.console = &console,
-		.font_buff = Font_load("DB_fnt.$C"),
+		.font = Font_alloc(),
 	};
 
-	if (!app.font_buff)
+	if (!Font_load(app.font, "DB_fnt.$C"))
 		App_exit(&app, 1, "File open Error");
 
 	Console_render(&console);
@@ -121,6 +100,8 @@ int main()
 	{
 		usleep(DELAY);
 	}
+
+	App_free(&app);
 
 	return 0;
 }
