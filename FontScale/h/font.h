@@ -11,11 +11,13 @@ void* Font_fill_char_buff(char ascii);
 
 #ifdef FONT_IMPLEMENTATION
 
+#include <stdint.h>
+
 #define CHAR_W 8
 #define CHAR_H 8
 #define SEEK_OFFSET 17
 #define FB_SIZE 768
-#define SCALE_FACTOR 2
+#define SCALE_FACTOR 4
 #define BIT_MASK 0b10000000
 
 #define char2address(ascii) font_buff + ((ascii) - 32) * CHAR_H
@@ -23,6 +25,8 @@ void* Font_fill_char_buff(char ascii);
 static char *font_buff = NULL;
 static char *char_buff = NULL;
 static char *view_buff = NULL;
+static uint16_t view_width = 0;
+static uint16_t view_height = 0;
 
 // =============================================================================
 // @@@ + Font_load
@@ -33,11 +37,14 @@ void* Font_load(const char *filename)
 
 	if (!fp) return NULL;
 
-	fseek(fp, SEEK_OFFSET, SEEK_SET); // seek 17 bytes forward
+	view_width  = CHAR_W * SCALE_FACTOR;
+	view_height = CHAR_H * SCALE_FACTOR;
 
 	font_buff = malloc(FB_SIZE);
 	char_buff = malloc(CHAR_W * CHAR_H);
-	view_buff = malloc(CHAR_W * SCALE_FACTOR * CHAR_H * SCALE_FACTOR);
+	view_buff = malloc(view_width * view_height);
+
+	fseek(fp, SEEK_OFFSET, SEEK_SET); // seek 17 bytes forward
 
 	char byte = 0;
 
@@ -114,6 +121,23 @@ void* Font_fill_char_buff(char ascii)
 // @@@ + Font_scale
 // =============================================================================
 void* Font_scale()
+{
+	uint16_t view_index = 0;
+
+	for (uint16_t vy = 0; vy < view_height; vy++)
+	{
+		for (uint16_t vx = 0; vx < view_height; vx++)
+		{
+			uint16_t x = vx / SCALE_FACTOR;
+			uint16_t y = vy / SCALE_FACTOR;
+
+			view_buff[view_index++] = char_buff[y * CHAR_H + x];
+		}
+	}
+	return view_buff;
+}
+
+void Font_print()
 {
 }
 

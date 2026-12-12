@@ -48,11 +48,21 @@ void App_render_char(App *app)
 {
 	Console *console = app->console;
 
+	/*
 	for (int i = 0; i < CHAR_H; i++)
 		WriteConsoleOutputCharacter(
 			console->handle,
 			app->char_buff + i * CHAR_W,
 			CHAR_W,
+			(COORD){0, i},
+			&console->written
+		);
+	*/
+	for (int i = 0; i < view_height; i++)
+		WriteConsoleOutputCharacter(
+			console->handle,
+			app->view_buff + i * view_width,
+			view_width,
 			(COORD){0, i},
 			&console->written
 		);
@@ -81,7 +91,11 @@ uint8_t App_listen(App *app)
 		app->char_buff = Font_fill_char_buff(key);
 		
 		if (app->char_buff)
+		{
+		    app->view_buff = Font_scale();
+		    // Font_print();
 			App_render_char(app);
+		}
 	}
 	return 1;
 }
