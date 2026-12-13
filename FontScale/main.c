@@ -67,6 +67,10 @@ uint8_t App_listen(App *app)
 		char key = _getch();
 		if (key == 27) return 0;
 
+		if (key < 32)
+			return 1;
+
+
 		if (key == 0 || key == 224)
 		{
 		    _getch();

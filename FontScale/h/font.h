@@ -138,7 +138,7 @@
 		{
 			for (int i = 0, mask = BIT_MASK; mask; i++)
 			{
-				font->char_buff[index++] = (*p & mask) ? '#' : ' ';
+				font->char_buff[index++] = (*p & mask) ? '#' : '.';
 				mask >>= 1;
 			}
 			p++;
