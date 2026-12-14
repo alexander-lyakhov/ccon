@@ -7,6 +7,9 @@ typedef wchar_t WCHR;
 extern "C" {
 #endif
 
+#define gotoxy(__console_ptr, __x, __y) Console_at((__console_ptr), __x, __y);
+#define  setxy(__console_ptr, __x, __y) Console_at((__console_ptr), __x, __y);
+
 typedef struct _Console {
 	HANDLE handle;
 	CONSOLE_SCREEN_BUFFER_INFO csbi;
@@ -39,6 +42,7 @@ void    Console_mem_fill     (Console *console, const void *fillchar, WORD attr)
 void    Console_mem_free     (Console *console);
 void    Console_mem_reset    (Console *console);
 void    Console_set_cursor   (Console *console, uint8_t value);
+void    Console_at           (Console *console, SHORT x, SHORT y);
 uint8_t Console_check_resize (Console *console);
 void    Console_render       (Console *console);
 void    Console_render_buff  (Console *console);
@@ -229,6 +233,14 @@ void Console_set_cursor(Console *console, uint8_t value)
 		console->handle,
 		&console->cursor_info
 	);
+}
+
+// =============================================================================
+// @@@ + Console_at
+// =============================================================================
+void Console_at(Console *console, SHORT x, SHORT y)
+{
+	SetConsoleCursorPosition(console->handle, (COORD){x, y});
 }
 
 // =============================================================================
