@@ -111,11 +111,5 @@ int main()
 
 	CURSOR_SHOW(&console);
 
-	system("cls");
-	gotoxy(&console, 20, 10);
-	puts("1");
-	setxy(&console, 20, 20);
-	puts("2");
-
 	return 0;
 }

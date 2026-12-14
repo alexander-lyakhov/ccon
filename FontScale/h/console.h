@@ -78,7 +78,7 @@ typedef enum {
 
 } ConsoleCursorVisibility;
 
-static Console* _Console_create()
+static Console _Console_create()
 {
 	HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
 
@@ -103,19 +103,18 @@ static Console* _Console_create()
 	uint16_t height = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
 	uint16_t size   = width * height;
 
-	Console *console     = (Console*)malloc(sizeof(Console));
-	console->handle      = handle;
-	console->csbi        = csbi;
-	console->cursor_info = cursor_info;
-	console->cfi         = cfi;
-	console->width       = width;
-	console->height      = height;
-	console->size        = size;
-	console->font_width  = FONT.X;
-	console->font_height = FONT.Y;
-	console->font_ar     = (float)FONT.X / FONT.Y;
-
-	return console;
+	return (Console) {
+		.handle      = handle,
+		.csbi        = csbi,
+		.cursor_info = cursor_info,
+		.cfi         = cfi,
+		.width       = width,
+		.height      = height,
+		.size        = size,
+		.font_width  = FONT.X,
+		.font_height = FONT.Y,
+		.font_ar     = (float)FONT.X / FONT.Y,
+	};
 }
 
 // =============================================================================
@@ -123,14 +122,14 @@ static Console* _Console_create()
 // =============================================================================
 Console Console_create()
 {
-	Console *console = _Console_create();
+	Console console = _Console_create();
 
-	console->mem_alloc = _Console_mem_alloc;
-	console->mem_fill  = _Console_mem_fill;
+	console.mem_alloc = _Console_mem_alloc;
+	console.mem_fill  = _Console_mem_fill;
 
-	console->mem_alloc(console);
+	console.mem_alloc(&console);
 	
-	return *console;
+	return console;
 }
 
 // =============================================================================
@@ -138,14 +137,14 @@ Console Console_create()
 // =============================================================================
 Console Console_createW()
 {
-	Console *console = _Console_create();
+	Console console = _Console_create();
 
-	console->mem_alloc = _Console_mem_allocW;
-	console->mem_fill  = _Console_mem_fillW;
+	console.mem_alloc = _Console_mem_allocW;
+	console.mem_fill  = _Console_mem_fillW;
 
-	console->mem_alloc(console);
+	console.mem_alloc(&console);
 	
-	return *console;
+	return console;
 }
 
 // =============================================================================
