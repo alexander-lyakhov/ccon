@@ -90,6 +90,8 @@ int main()
 	Console console = Console_create();
 	Console_mem_fill(&console, " ", 0x07);
 
+	CURSOR_HIDE(&console);
+
 	App app = {
 		.console = &console,
 		.font = Font_alloc(),
@@ -106,6 +108,8 @@ int main()
 	}
 
 	App_free(&app);
+
+	CURSOR_SHOW(&console);
 
 	return 0;
 }

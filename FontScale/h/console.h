@@ -1,10 +1,6 @@
 #ifndef CONSOLE_H__
 #define CONSOLE_H__
 
-#include <stdint.h>
-#include <minwindef.h>
-#include <windows.h>
-
 typedef wchar_t WCHR;
 
 #ifdef __cplusplus
@@ -14,6 +10,7 @@ extern "C" {
 typedef struct _Console {
 	HANDLE handle;
 	CONSOLE_SCREEN_BUFFER_INFO csbi;
+	CONSOLE_CURSOR_INFO cursor_info;
 	CONSOLE_FONT_INFO cfi;
 	DWORD written;
 
@@ -33,24 +30,37 @@ typedef struct _Console {
 
 } Console;
 
+// public API
+//-------------------------------------------------------------------------------
 Console Console_create();
 Console Console_createW();
 void    Console_mem_alloc    (Console *console);
 void    Console_mem_fill     (Console *console, const void *fillchar, WORD attr);
 void    Console_mem_free     (Console *console);
 void    Console_mem_reset    (Console *console);
+void    Console_set_cursor   (Console *console, uint8_t value);
 uint8_t Console_check_resize (Console *console);
 void    Console_render       (Console *console);
 void    Console_render_buff  (Console *console);
 void    Console_render_buffW (Console *console);
 void    Console_render_attrs (Console *console);
+//-------------------------------------------------------------------------------
+// end of public API
 
 #ifdef __cplusplus
 }
 #endif
 
+#endif // end of CONSOLE_H__
+
 // #define CONSOLE_IMPLEMENTATION
 #ifdef CONSOLE_IMPLEMENTATION
+
+#include <stdint.h>
+#include <windows.h>
+
+#define CURSOR_SHOW(__console_ptr) Console_set_cursor((__console_ptr), 1)
+#define CURSOR_HIDE(__console_ptr) Console_set_cursor((__console_ptr), 0)
 
 static void _Console_mem_alloc (Console *console);
 static void _Console_mem_allocW(Console *console);
@@ -58,15 +68,25 @@ static void _Console_mem_allocW(Console *console);
 static void _Console_mem_fill (Console *console, const void *fillchar, WORD attr);
 static void _Console_mem_fillW(Console *console, const void *fillchar, WORD attr);
 
+typedef enum {
+	CURSOR_IS_HIDDEN,
+	CURSOR_IS_VISIBLE
+
+} ConsoleCursorVisibility;
+
 static Console* _Console_create()
 {
 	HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
 
 	CONSOLE_SCREEN_BUFFER_INFO csbi;
+	CONSOLE_CURSOR_INFO cursor_info;
 	CONSOLE_FONT_INFO cfi;
 
 	GetConsoleScreenBufferInfo(
 		handle, &csbi
+	);
+	GetConsoleCursorInfo(
+		handle, &cursor_info
 	);
 	GetCurrentConsoleFont(
 		handle, 1, &cfi
@@ -82,6 +102,7 @@ static Console* _Console_create()
 	Console *console     = (Console*)malloc(sizeof(Console));
 	console->handle      = handle;
 	console->csbi        = csbi;
+	console->cursor_info = cursor_info;
 	console->cfi         = cfi;
 	console->width       = width;
 	console->height      = height;
@@ -198,6 +219,19 @@ void Console_mem_reset(Console *console)
 }
 
 // =============================================================================
+// @@@ + Console_set_cursor
+// =============================================================================
+void Console_set_cursor(Console *console, uint8_t value)
+{
+	console->cursor_info.bVisible = value;
+	
+	SetConsoleCursorInfo(
+		console->handle,
+		&console->cursor_info
+	);
+}
+
+// =============================================================================
 // @@@ + Console_check_resize
 // =============================================================================
 uint8_t Console_check_resize(Console *console)
@@ -281,5 +315,4 @@ void Console_render_attrs(Console *console)
 	);
 }
 
-#endif
 #endif
