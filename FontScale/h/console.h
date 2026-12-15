@@ -7,9 +7,6 @@ typedef wchar_t WCHR;
 extern "C" {
 #endif
 
-#define gotoxy(__console_ptr, __x, __y) Console_at((__console_ptr), __x, __y);
-#define  setxy(__console_ptr, __x, __y) Console_at((__console_ptr), __x, __y);
-
 typedef struct _Console {
 	HANDLE handle;
 	CONSOLE_SCREEN_BUFFER_INFO csbi;
@@ -43,6 +40,8 @@ void    Console_mem_free     (Console *console);
 void    Console_mem_reset    (Console *console);
 void    Console_set_cursor   (Console *console, uint8_t value);
 void    Console_at           (Console *console, SHORT x, SHORT y);
+COORD   Console_wherexy      (Console *console);
+void    Console_textattr     (Console *console, short attr);
 uint8_t Console_check_resize (Console *console);
 void    Console_render       (Console *console);
 void    Console_render_buff  (Console *console);
@@ -63,8 +62,36 @@ void    Console_render_attrs (Console *console);
 #include <stdint.h>
 #include <windows.h>
 
-#define CURSOR_SHOW(__console_ptr) Console_set_cursor((__console_ptr), 1)
-#define CURSOR_HIDE(__console_ptr) Console_set_cursor((__console_ptr), 0)
+#define wherexy Console_wherexy
+#define gotoxy  Console_at
+
+//      Sequence alias        Code
+//      -------------------- ----------------
+#define SAVE_CURSOR_POS      CURSOR_SAVE_POS
+#define RESTORE_CURSOR_POS   CURSOR_RESTORE_POS
+#define HIDE_CURSOR          CURSOR_HIDE
+#define SHOW_CURSOR          CURSOR_SHOW
+#define SET_CURSOR_POS       CURSOR_SET_POS
+#define RGBFG                RGB_FG
+#define RGBBG                RGB_BG
+
+#define CURSOR_SAVE_POS      printf("\033[s")
+#define CURSOR_RESTORE_POS   printf("\033[u")
+#define CURSOR_SET_POS(x, y) printf("\033[%d;%dH", (y), (x))
+#define CURSOR_HIDE          printf("\033[?25l")
+#define CURSOR_SHOW          printf("\033[?25h")
+
+#define CLEAR_SCREEN_DOWN    printf("\033[0J") // erase from cursor until end of screen
+#define CLEAR_SCREEN_UP      printf("\033[1J") // erase from cursor to beginning of screen
+#define CLEAR_SCREEN         printf("\033[2J") // erase entire screen
+
+#define CLEAR_EOL            printf("\033[0K") // erase from cursor to end of line
+#define CLEAR_BOL            printf("\033[1K") // erase start of line to the cursor
+#define CLEAR_LINE           printf("\033[2K") // erase the entire line
+
+#define RGB_FG(r, g, b)      printf("\033[38;2;%d;%d;%dm", (r), (g), (b))
+#define RGB_BG(r, g, b)      printf("\033[48;2;%d;%d;%dm", (r), (g), (b))
+#define RGB_RESET            printf("\033[0m")
 
 static void _Console_mem_alloc (Console *console);
 static void _Console_mem_allocW(Console *console);
@@ -235,11 +262,32 @@ void Console_set_cursor(Console *console, uint8_t value)
 }
 
 // =============================================================================
-// @@@ + Console_at
+// @@@ + Console_at ( gotoxy )
 // =============================================================================
 void Console_at(Console *console, SHORT x, SHORT y)
 {
 	SetConsoleCursorPosition(console->handle, (COORD){x, y});
+}
+
+// =============================================================================
+// @@@ + Console_wherexy
+// =============================================================================
+COORD Console_wherexy(Console *console)
+{
+	GetConsoleScreenBufferInfo(console->handle, &console->csbi);
+
+	return (COORD){
+		console->csbi.dwCursorPosition.X,
+		console->csbi.dwCursorPosition.Y,
+	};
+}
+
+// =============================================================================
+// @@@ + Console_textattr
+// =============================================================================
+void Console_textattr(Console *console, short attr)
+{
+	SetConsoleTextAttribute(console->handle, attr);
 }
 
 // =============================================================================

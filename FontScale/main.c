@@ -90,8 +90,9 @@ int main()
 	Console console = Console_create();
 	Console_mem_fill(&console, " ", 0x07);
 
-	CURSOR_HIDE(&console);
+	CURSOR_HIDE;
 
+	
 	App app = {
 		.console = &console,
 		.font = Font_alloc(),
@@ -106,10 +107,30 @@ int main()
 	{
 		usleep(DELAY);
 	}
+	
+	Console_at(&console, 10, 10);
+	CURSOR_SAVE_POS;
+	Console_at(&console, 20, 20);
+	printf("1");
+	CURSOR_RESTORE_POS;
+	RGB_FG(0xff, 0xc0, 0);
+	printf("2");
+	SET_CURSOR_POS(40, 15);
+	Console_textattr(&console, 0x3f);
+	printf(" 3 ");
+	// Console_textattr(&console, 0x07);
+	RGBBG(40,40,40);
+	RGBFG(0, 192, 224);
 
-	App_free(&app);
+	gotoxy(&console, 30, 30);
+	COORD pos = wherexy(&console);
+	printf("x = %d, y = %d", pos.X, pos.Y);
 
-	CURSOR_SHOW(&console);
+	RGB_RESET;
+
+	// App_free(&app);
+
+	CURSOR_SHOW;
 
 	return 0;
 }
