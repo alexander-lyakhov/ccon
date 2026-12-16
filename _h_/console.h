@@ -154,7 +154,7 @@ Console Console_create()
 	console.mem_alloc = _Console_mem_alloc;
 	console.mem_fill  = _Console_mem_fill;
 
-	console.mem_alloc(&console);
+	// console.mem_alloc(&console);
 	
 	return console;
 }
@@ -177,7 +177,11 @@ Console Console_createW()
 // =============================================================================
 // @@@ + Console_mem_alloc
 // =============================================================================
-void Console_mem_alloc(Console *console) {
+void Console_mem_alloc(Console *console)
+{
+	if (console->buff)  return;
+	if (console->attrs) return;
+	
 	console->mem_alloc(console);
 }
 
@@ -196,7 +200,11 @@ static void _Console_mem_allocW(Console *console)
 // =============================================================================
 // @@@ + Console_mem_fill
 // =============================================================================
-void Console_mem_fill(Console *console, const void *fillchar, WORD attr) {
+void Console_mem_fill(Console *console, const void *fillchar, WORD attr)
+{
+	if (console->buff == NULL)
+		console->mem_alloc(console);
+
 	console->mem_fill(console, fillchar, attr);
 }
 
@@ -337,13 +345,14 @@ void Console_render(Console *console)
 // =============================================================================
 void Console_render_buff(Console *console)
 {
-	WriteConsoleOutputCharacter(
-		console->handle,
-		(char*)console->buff,
-		console->size,
-		(COORD){0, 0},
-		&console->written
-	);
+	if (console->buff)
+		WriteConsoleOutputCharacter(
+			console->handle,
+			(char*)console->buff,
+			console->size,
+			(COORD){0, 0},
+			&console->written
+		);
 }
 
 // =============================================================================
@@ -351,13 +360,14 @@ void Console_render_buff(Console *console)
 // =============================================================================
 void Console_render_buffW(Console *console)
 {
-	WriteConsoleOutputCharacterW(
-		console->handle,
-		(WCHR*)console->buff,
-		console->size,
-		(COORD){0, 0},
-		&console->written
-	);
+	if (console->buff)
+		WriteConsoleOutputCharacterW(
+			console->handle,
+			(WCHR*)console->buff,
+			console->size,
+			(COORD){0, 0},
+			&console->written
+		);
 }
 
 // =============================================================================
@@ -365,13 +375,14 @@ void Console_render_buffW(Console *console)
 // =============================================================================
 void Console_render_attrs(Console *console)
 {
-	WriteConsoleOutputAttribute(
-		console->handle,
-		console->attrs,
-		console->size,
-		(COORD){0, 0},
-		&console->written
-	);
+	if (console->attrs)
+		WriteConsoleOutputAttribute(
+			console->handle,
+			console->attrs,
+			console->size,
+			(COORD){0, 0},
+			&console->written
+		);
 }
 
 #endif

@@ -3,13 +3,13 @@
 
 #define LOOP_FOR (n) for (size_t __index = 0; __index < (value); __index++)
 
-#define LOOP_TO(n, it) __LOOP_TO(n, it,)
+#define LOOP_TO(n, it) __LOOP_TO((n), it,)
 #define __LOOP_TO(n, it, __)  do {\
     for (int __##it = 0; __##it < (n); __##it++) {
 
-#define LOOP_FROM(n, it) __LOOP_FROM(n, it,)
+#define LOOP_FROM(n, it) __LOOP_FROM((n), it,)
 #define __LOOP_FROM(n, it, __)  do {\
-    for (int __##it = n; __##it > 00; __##it--) {
+    for (int __##it = (n); __##it > 00; __##it--) {
 
 #define END_LOOP }} while(0);
 
