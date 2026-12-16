@@ -8,6 +8,7 @@ typedef struct {
 	char *font_buff;
 	char *message;
 	uint8_t use_color;
+	uint8_t use_rgb;
 
 } State;
 

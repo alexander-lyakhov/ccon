@@ -8,7 +8,8 @@
 #define SCROLL_CHAR_WIDTH 8
 
 #define BIT_MASK 0b1000000000000000
-#define ON_BIT 'Û'
+// #define ON_BIT 'Û'
+#define ON_BIT '#'
 #define NO_BIT '.'
 #define ON_BIT_ATTR 0x07
 #define NO_BIT_ATTR 0x08

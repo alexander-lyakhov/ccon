@@ -201,6 +201,7 @@ uint8_t App_check_args(App *app, int argc, const char **argv)
 				printf("%-24s %-20s\n", "-s, --split", "Split indicator");
 				printf("%-24s %-20s\n", "-t, --text [text]", "Define text to display");
 				printf("%-24s %-20s\n", "-c, --color", "Different colors for background and text");
+				printf("%-24s %-20s\n", "-r, --rgb", "RGB palette");
 			
 				return 0;
 			}
@@ -223,6 +224,12 @@ uint8_t App_check_args(App *app, int argc, const char **argv)
 				continue;
 			}
 
+			if (eq(argv[i], "-r") || eq(argv[i], "--rgb"))
+			{
+				app->state->use_rgb = 1;
+				continue;
+			}
+
 			fprintf(stderr, "Unknown flag: %s", argv[i]);
 
 			return 0;
@@ -231,6 +238,9 @@ uint8_t App_check_args(App *app, int argc, const char **argv)
 	return 1;
 }
 
+// =============================================================================
+// @@@ + App_rgb
+// =============================================================================
 void App_rgb(App *app)
 {
 	Console *console = app->console;
@@ -261,6 +271,8 @@ int main(int argc, const char *argv[])
 	State state = {
 		.font_buff = Font_load("DB_fnt.$C"),
 		.message   = NULL,
+		.use_color = 0,
+		.use_rgb   = 0,
 	};
 
 	View view = {
@@ -287,7 +299,9 @@ int main(int argc, const char *argv[])
 		? app.state->message
 		: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.");
 	
-	App_rgb(&app);
+	if (state.use_rgb)
+		App_rgb(&app);
+
 	Console_render_buff(&console);
 		
 	while (App_listen(&app))
@@ -304,6 +318,9 @@ int main(int argc, const char *argv[])
 	Console_set_cursor(&console, 1);
 
 	App_destroy(&app);
+
+	if (state.use_rgb)
+		RGB_RESET;
 	
 	return 0;
 }
