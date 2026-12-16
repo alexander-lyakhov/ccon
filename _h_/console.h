@@ -2,7 +2,6 @@
 #define CONSOLE_H__
 
 #include <stdint.h>
-#include <minwindef.h>
 #include <windows.h>
 
 typedef wchar_t WCHR;
@@ -14,6 +13,7 @@ extern "C" {
 typedef struct _Console {
 	HANDLE handle;
 	CONSOLE_SCREEN_BUFFER_INFO csbi;
+	CONSOLE_CURSOR_INFO cursor_info;
 	CONSOLE_FONT_INFO cfi;
 	DWORD written;
 
@@ -33,24 +33,65 @@ typedef struct _Console {
 
 } Console;
 
+// public API
+//-------------------------------------------------------------------------------
 Console Console_create();
 Console Console_createW();
 void    Console_mem_alloc    (Console *console);
 void    Console_mem_fill     (Console *console, const void *fillchar, WORD attr);
 void    Console_mem_free     (Console *console);
 void    Console_mem_reset    (Console *console);
+void    Console_set_cursor   (Console *console, uint8_t value);
+void    Console_at           (Console *console, SHORT x, SHORT y);
+COORD   Console_wherexy      (Console *console);
+void    Console_textattr     (Console *console, short attr);
 uint8_t Console_check_resize (Console *console);
 void    Console_render       (Console *console);
 void    Console_render_buff  (Console *console);
 void    Console_render_buffW (Console *console);
 void    Console_render_attrs (Console *console);
+//-------------------------------------------------------------------------------
+// end of public API
 
 #ifdef __cplusplus
 }
 #endif
 
+#endif // end of CONSOLE_H__
+
 // #define CONSOLE_IMPLEMENTATION
 #ifdef CONSOLE_IMPLEMENTATION
+
+#define wherexy Console_wherexy
+#define gotoxy  Console_at
+
+//      Sequence alias        Code
+//      -------------------- ----------------
+#define SAVE_CURSOR_POS      CURSOR_SAVE_POS
+#define RESTORE_CURSOR_POS   CURSOR_RESTORE_POS
+#define HIDE_CURSOR          CURSOR_HIDE
+#define SHOW_CURSOR          CURSOR_SHOW
+#define SET_CURSOR_POS       CURSOR_SET_POS
+#define RGBFG                RGB_FG
+#define RGBBG                RGB_BG
+
+#define CURSOR_SAVE_POS      printf("\033[s")
+#define CURSOR_RESTORE_POS   printf("\033[u")
+#define CURSOR_SET_POS(x, y) printf("\033[%d;%dH", (y), (x))
+#define CURSOR_HIDE          printf("\033[?25l")
+#define CURSOR_SHOW          printf("\033[?25h")
+
+#define CLEAR_SCREEN_DOWN    printf("\033[0J") // erase from cursor until end of screen
+#define CLEAR_SCREEN_UP      printf("\033[1J") // erase from cursor to beginning of screen
+#define CLEAR_SCREEN         printf("\033[2J") // erase entire screen
+
+#define CLEAR_EOL            printf("\033[0K") // erase from cursor to end of line
+#define CLEAR_BOL            printf("\033[1K") // erase start of line to the cursor
+#define CLEAR_LINE           printf("\033[2K") // erase the entire line
+
+#define RGB_FG(r, g, b)      printf("\033[38;2;%d;%d;%dm", (r), (g), (b))
+#define RGB_BG(r, g, b)      printf("\033[48;2;%d;%d;%dm", (r), (g), (b))
+#define RGB_RESET            printf("\033[0m")
 
 static void _Console_mem_alloc (Console *console);
 static void _Console_mem_allocW(Console *console);
@@ -58,15 +99,25 @@ static void _Console_mem_allocW(Console *console);
 static void _Console_mem_fill (Console *console, const void *fillchar, WORD attr);
 static void _Console_mem_fillW(Console *console, const void *fillchar, WORD attr);
 
-static Console* _Console_create()
+typedef enum {
+	CURSOR_IS_HIDDEN,
+	CURSOR_IS_VISIBLE
+
+} ConsoleCursorVisibility;
+
+static Console _Console_create()
 {
 	HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
 
 	CONSOLE_SCREEN_BUFFER_INFO csbi;
+	CONSOLE_CURSOR_INFO cursor_info;
 	CONSOLE_FONT_INFO cfi;
 
 	GetConsoleScreenBufferInfo(
 		handle, &csbi
+	);
+	GetConsoleCursorInfo(
+		handle, &cursor_info
 	);
 	GetCurrentConsoleFont(
 		handle, 1, &cfi
@@ -79,18 +130,18 @@ static Console* _Console_create()
 	uint16_t height = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
 	uint16_t size   = width * height;
 
-	Console *console     = (Console*)malloc(sizeof(Console));
-	console->handle      = handle;
-	console->csbi        = csbi;
-	console->cfi         = cfi;
-	console->width       = width;
-	console->height      = height;
-	console->size        = size;
-	console->font_width  = FONT.X;
-	console->font_height = FONT.Y;
-	console->font_ar     = (float)FONT.X / FONT.Y;
-
-	return console;
+	return (Console) {
+		.handle      = handle,
+		.csbi        = csbi,
+		.cursor_info = cursor_info,
+		.cfi         = cfi,
+		.width       = width,
+		.height      = height,
+		.size        = size,
+		.font_width  = FONT.X,
+		.font_height = FONT.Y,
+		.font_ar     = (float)FONT.X / FONT.Y,
+	};
 }
 
 // =============================================================================
@@ -98,14 +149,14 @@ static Console* _Console_create()
 // =============================================================================
 Console Console_create()
 {
-	Console *console = _Console_create();
+	Console console = _Console_create();
 
-	console->mem_alloc = _Console_mem_alloc;
-	console->mem_fill  = _Console_mem_fill;
+	console.mem_alloc = _Console_mem_alloc;
+	console.mem_fill  = _Console_mem_fill;
 
-	console->mem_alloc(console);
+	console.mem_alloc(&console);
 	
-	return *console;
+	return console;
 }
 
 // =============================================================================
@@ -113,14 +164,14 @@ Console Console_create()
 // =============================================================================
 Console Console_createW()
 {
-	Console *console = _Console_create();
+	Console console = _Console_create();
 
-	console->mem_alloc = _Console_mem_allocW;
-	console->mem_fill  = _Console_mem_fillW;
+	console.mem_alloc = _Console_mem_allocW;
+	console.mem_fill  = _Console_mem_fillW;
 
-	console->mem_alloc(console);
+	console.mem_alloc(&console);
 	
-	return *console;
+	return console;
 }
 
 // =============================================================================
@@ -195,6 +246,48 @@ void Console_mem_reset(Console *console)
 {
 	Console_mem_free(console);
 	Console_mem_alloc(console);
+}
+
+// =============================================================================
+// @@@ + Console_set_cursor
+// =============================================================================
+void Console_set_cursor(Console *console, uint8_t value)
+{
+	console->cursor_info.bVisible = value;
+	
+	SetConsoleCursorInfo(
+		console->handle,
+		&console->cursor_info
+	);
+}
+
+// =============================================================================
+// @@@ + Console_at ( gotoxy )
+// =============================================================================
+void Console_at(Console *console, SHORT x, SHORT y)
+{
+	SetConsoleCursorPosition(console->handle, (COORD){x, y});
+}
+
+// =============================================================================
+// @@@ + Console_wherexy
+// =============================================================================
+COORD Console_wherexy(Console *console)
+{
+	GetConsoleScreenBufferInfo(console->handle, &console->csbi);
+
+	return (COORD){
+		console->csbi.dwCursorPosition.X,
+		console->csbi.dwCursorPosition.Y,
+	};
+}
+
+// =============================================================================
+// @@@ + Console_textattr
+// =============================================================================
+void Console_textattr(Console *console, short attr)
+{
+	SetConsoleTextAttribute(console->handle, attr);
 }
 
 // =============================================================================
@@ -281,5 +374,4 @@ void Console_render_attrs(Console *console)
 	);
 }
 
-#endif
 #endif

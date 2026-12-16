@@ -1,19 +1,15 @@
 #ifndef MACROS_H__
 #define MACROS_H__
 
-#define CURSOR_INIT(env) CONSOLE_CURSOR_INFO cursorInfo; GetConsoleCursorInfo((env)->console->handle, &cursorInfo);
-#define CURSOR_HIDE(env) cursorInfo.bVisible = 0; SetConsoleCursorInfo((env)->console->handle, &cursorInfo);
-#define CURSOR_SHOW(env) cursorInfo.bVisible = 1; SetConsoleCursorInfo((env)->console->handle, &cursorInfo);
+#define LOOP_FOR (n) for (size_t __index = 0; __index < (value); __index++)
 
-#define LOOP_FOR (__value) for (size_t index = 0; index < (__value); index++)
+#define LOOP_TO(n, it) __LOOP_TO(n, it,)
+#define __LOOP_TO(n, it, __)  do {\
+    for (int __##it = 0; __##it < (n); __##it++) {
 
-#define LOOP_TO(__n, __it) __LOOP_TO(__n, __it,)
-#define __LOOP_TO(__n, __it, __)  do {\
-    for (int __##__it = 0; __##__it < (__n); __##__it++) {
-
-#define LOOP_FROM(__n, __it) __LOOP_FROM(__n, __it,)
-#define __LOOP_FROM(__n, __it, __)  do {\
-    for (int __##__it = __n; __##__it > 00; __##__it--) {
+#define LOOP_FROM(n, it) __LOOP_FROM(n, it,)
+#define __LOOP_FROM(n, it, __)  do {\
+    for (int __##it = n; __##it > 00; __##it--) {
 
 #define END_LOOP }} while(0);
 
