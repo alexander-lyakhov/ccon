@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <windows.h>
+#include <assert.h>
 
 typedef wchar_t WCHR;
 
@@ -345,6 +346,8 @@ void Console_render(Console *console)
 // =============================================================================
 void Console_render_buff(Console *console)
 {
+	assert(console->buff != NULL && "--> console->buff is NULL <--");
+
 	if (console->buff)
 		WriteConsoleOutputCharacter(
 			console->handle,
@@ -360,6 +363,8 @@ void Console_render_buff(Console *console)
 // =============================================================================
 void Console_render_buffW(Console *console)
 {
+	assert(console->buff != NULL && "--> console->buff is NULL <--");
+
 	if (console->buff)
 		WriteConsoleOutputCharacterW(
 			console->handle,
@@ -375,6 +380,8 @@ void Console_render_buffW(Console *console)
 // =============================================================================
 void Console_render_attrs(Console *console)
 {
+	assert(console->attrs != NULL && "--> console->attrs is NULL <--");	
+
 	if (console->attrs)
 		WriteConsoleOutputAttribute(
 			console->handle,
