@@ -1,10 +1,6 @@
 #ifndef MACROS_H__
 #define MACROS_H__
 
-#define CURSOR_INIT(env) CONSOLE_CURSOR_INFO cursorInfo; GetConsoleCursorInfo((env)->console->handle, &cursorInfo);
-#define CURSOR_HIDE(env) cursorInfo.bVisible = 0; SetConsoleCursorInfo((env)->console->handle, &cursorInfo);
-#define CURSOR_SHOW(env) cursorInfo.bVisible = 1; SetConsoleCursorInfo((env)->console->handle, &cursorInfo);
-
 #define LOOP_FOR (__value) for (size_t index = 0; index < (__value); index++)
 
 #define LOOP_TO(__n, __it) __LOOP_TO(__n, __it,)

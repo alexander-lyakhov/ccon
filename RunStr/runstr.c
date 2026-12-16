@@ -131,8 +131,7 @@ uint8_t App_resize(App *app)
 
 	app->init(app, app->state->message);
 
-	CURSOR_INIT(app);
-	CURSOR_HIDE(app);
+	Console_set_cursor(app->console, 0);
 
 	return 1;
 }
@@ -232,6 +231,26 @@ uint8_t App_check_args(App *app, int argc, const char **argv)
 	return 1;
 }
 
+void App_rgb(App *app)
+{
+	Console *console = app->console;
+
+	Console_at(console, 0, 0);
+
+	for (int y = 0; y < console->height; y++)
+	{
+		uint16_t g = 255 * y / console->height;
+
+		for (int x = 0; x < console->width; x++)
+		{
+			uint16_t r = 255 - 255 * x / console->width;
+			uint16_t b = 255 * x / console->width;
+			RGB_FG(r, g, b);
+			printf("%c", ' ');
+		}
+	}
+}
+
 int main(int argc, const char *argv[])
 {
 	system("cls");
@@ -262,14 +281,14 @@ int main(int argc, const char *argv[])
 	if (!App_check_args(&app, argc, argv))
 		App_exit(&app, 0, "");
 	
-	CURSOR_INIT(&app);
-	CURSOR_HIDE(&app);
+	Console_set_cursor(&console, 0);
 
 	App_init(&app, app.state->message
 		? app.state->message
 		: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.");
 	
-	Console_render(&console);
+	App_rgb(&app);
+	Console_render_buff(&console);
 		
 	while (App_listen(&app))
 	{
@@ -282,7 +301,7 @@ int main(int argc, const char *argv[])
 		usleep(DELAY);
 	}
 	
-	CURSOR_SHOW(&app);	
+	Console_set_cursor(&console, 1);
 
 	App_destroy(&app);
 	
