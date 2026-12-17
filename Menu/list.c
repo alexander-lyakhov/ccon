@@ -154,26 +154,26 @@ void List_select(List *list, uint16_t attr, int selected_index)
 // =============================================================================
 void List_move_next(List *list)
 {
-		if (list->selected_index < list->height - 1)
-		{
-			List_select(
-				list,
-				list->attr,
-				list->selected_index++
-			);
-			
-			List_select(
-				list,
-				list->selected_attr,
-				list->selected_index
-			);
-		}
+	if (list->selected_index < list->height - 1)
+	{
+		List_select(
+			list,
+			list->attr,
+			list->selected_index++
+		);
+		
+		List_select(
+			list,
+			list->selected_attr,
+			list->selected_index
+		);
+	}
 
-		if (list->cursor_index < list->size - 1)
-			list->cursor_index++;
+	if (list->cursor_index < list->size - 1)
+		list->cursor_index++;
 
-		if (list->selected_index < list->cursor_index)
-			List_render(list, list->cursor_index - list->selected_index);
+	if (list->selected_index < list->cursor_index)
+		List_render(list, list->cursor_index - list->selected_index);
 }
 
 // =============================================================================
@@ -181,28 +181,28 @@ void List_move_next(List *list)
 // =============================================================================
 void List_move_prev(List *list)
 {
-		if (list->selected_index > 0)
-		{
-			List_select(
-				list,
-				list->attr,
-				list->selected_index--
-			);
-			
-			List_select(
-				list,
-				list->selected_attr,
-				list->selected_index
-			);
-		}
+	if (list->selected_index > 0)
+	{
+		List_select(
+			list,
+			list->attr,
+			list->selected_index--
+		);
+		
+		List_select(
+			list,
+			list->selected_attr,
+			list->selected_index
+		);
+	}
 
-		if (list->cursor_index > 0)
-		{
-			list->cursor_index--;
+	if (list->cursor_index > 0)
+	{
+		list->cursor_index--;
 
-			if (list->selected_index == 0)
-				List_render(list, list->cursor_index - list->selected_index);
-		}
+		if (list->selected_index == 0)
+			List_render(list, list->cursor_index - list->selected_index);
+	}
 }
 
 // =============================================================================
