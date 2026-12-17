@@ -346,16 +346,15 @@ void Console_render(Console *console)
 // =============================================================================
 void Console_render_buff(Console *console)
 {
-	assert(console->buff != NULL && "--> console->buff is NULL <--");
+	assert(console->buff != NULL && ">>> console->buff is NULL <<<");
 
-	if (console->buff)
-		WriteConsoleOutputCharacter(
-			console->handle,
-			(char*)console->buff,
-			console->size,
-			(COORD){0, 0},
-			&console->written
-		);
+	WriteConsoleOutputCharacter(
+		console->handle,
+		(char*)console->buff,
+		console->size,
+		(COORD){0, 0},
+		&console->written
+	);
 }
 
 // =============================================================================
@@ -363,16 +362,15 @@ void Console_render_buff(Console *console)
 // =============================================================================
 void Console_render_buffW(Console *console)
 {
-	assert(console->buff != NULL && "--> console->buff is NULL <--");
+	assert(console->buff != NULL && ">>> console->buff is NULL <<<");
 
-	if (console->buff)
-		WriteConsoleOutputCharacterW(
-			console->handle,
-			(WCHR*)console->buff,
-			console->size,
-			(COORD){0, 0},
-			&console->written
-		);
+	WriteConsoleOutputCharacterW(
+		console->handle,
+		(WCHR*)console->buff,
+		console->size,
+		(COORD){0, 0},
+		&console->written
+	);
 }
 
 // =============================================================================
@@ -380,16 +378,15 @@ void Console_render_buffW(Console *console)
 // =============================================================================
 void Console_render_attrs(Console *console)
 {
-	assert(console->attrs != NULL && "--> console->attrs is NULL <--");	
+	assert(console->attrs != NULL && ">>> console->attrs is NULL <<<");
 
-	if (console->attrs)
-		WriteConsoleOutputAttribute(
-			console->handle,
-			console->attrs,
-			console->size,
-			(COORD){0, 0},
-			&console->written
-		);
+	WriteConsoleOutputAttribute(
+		console->handle,
+		console->attrs,
+		console->size,
+		(COORD){0, 0},
+		&console->written
+	);
 }
 
 #endif

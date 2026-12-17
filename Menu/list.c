@@ -2,16 +2,19 @@
 #include <stdint.h>
 #include <conio.h>
 #include <windows.h>
+#include <unistd.h>
 
 #include "h/macros.h"
 
 #define CONSOLE_IMPLEMENTATION
 #include "h/console.h"
 
+
 #define LIST_DEFAULT_CAPACITY 16
+#define LIST_WIDTH 32
 
 typedef struct {
-	uint16_t id;
+	uint32_t id;
 	const char *name;
 
 } ListItem;
@@ -19,6 +22,7 @@ typedef struct {
 typedef struct {
 	Console *console;
 	ListItem *items;
+	char *line;
 	uint16_t size;
 	uint16_t capacity;
 	uint16_t width;
@@ -26,8 +30,12 @@ typedef struct {
 	uint16_t attr;
 	uint16_t selected_attr;
 	uint16_t selected_index;
+	uint16_t cursor_index;
+	COORD pos;
 
 } List;
+
+void List_select(List *list, uint16_t attr, int focus_index);
 
 // =============================================================================
 // @@@ + List_create
@@ -49,7 +57,11 @@ void List_free(List *list)
 	if (list->items)
 		free(list->items);
 
+	if (list->line)
+		free(list->line);
+
 	list->items = NULL;
+	list->line = NULL;
 }
 
 // =============================================================================
@@ -80,29 +92,143 @@ void* List_add(List *list, ListItem *item)
 // =============================================================================
 // @@@ + List_render
 // =============================================================================
-void List_render(List *list)
+void List_render(List *list, int offset_index)
 {
-	Console_textattr(list->console, list->attr);
+	if (list->height > list->size)
+		list->height = list->size;
 
-	char *str = malloc(list->width);
-
-	for (uint16_t i = 0; i < list->size; i++)
+	for (uint16_t i = 0; i < list->height; i++)
 	{
-		ListItem *item = list->items + i;
+		ListItem *item = list->items + offset_index + i;
 
-		memset(str, ' ', list->width);
-		memcpy(
-			str + 1,
+		memset(list->line, ' ', list->width);
+		/*memcpy(
+			list->line + 1,
 			item->name,
 			strlen(item->name) > list->width - 2
 				? list->width - 2
 				: strlen(item->name)
+		);*/
+		sprintf(list->line, " %3d: %-*.*s ", item->id, list->width - 7, list->width - 7, item->name);
+
+		WriteConsoleOutputCharacter(
+			list->console->handle,
+			list->line,
+			list->width,
+			(COORD){list->pos.X, list->pos.Y + i},
+			&list->console->written
 		);
 
-		printf("%-.*s\n", list->width, str);
+		FillConsoleOutputAttribute(
+			list->console->handle,
+			list->attr,
+			list->width,
+			(COORD){list->pos.X, list->pos.Y + i},
+			&list->console->written
+		);
 	}
 
-	free(str);
+	List_select(
+		list,
+		list->selected_attr,
+		list->selected_index
+	);
+}
+
+// =============================================================================
+// @@@ + List_select
+// =============================================================================
+void List_select(List *list, uint16_t attr, int selected_index)
+{
+	FillConsoleOutputAttribute(
+		list->console->handle,
+		attr,
+		list->width,
+		(COORD){list->pos.X, list->pos.Y + selected_index},
+		&list->console->written
+	);
+}
+
+// =============================================================================
+// @@@ + List_move_next
+// =============================================================================
+void List_move_next(List *list)
+{
+		if (list->selected_index < list->height - 1)
+		{
+			List_select(
+				list,
+				list->attr,
+				list->selected_index++
+			);
+			
+			List_select(
+				list,
+				list->selected_attr,
+				list->selected_index
+			);
+		}
+
+		if (list->cursor_index < list->size - 1)
+			list->cursor_index++;
+
+		if (list->selected_index < list->cursor_index)
+			List_render(list, list->cursor_index - list->selected_index);
+}
+
+// =============================================================================
+// @@@ + List_move_prev
+// =============================================================================
+void List_move_prev(List *list)
+{
+		if (list->selected_index > 0)
+		{
+			List_select(
+				list,
+				list->attr,
+				list->selected_index--
+			);
+			
+			List_select(
+				list,
+				list->selected_attr,
+				list->selected_index
+			);
+		}
+
+		if (list->cursor_index > 0)
+		{
+			list->cursor_index--;
+
+			if (list->selected_index == 0)
+				List_render(list, list->cursor_index - list->selected_index);
+		}
+}
+
+// =============================================================================
+// @@@ + List_listen
+// =============================================================================
+uint8_t List_listen(List *list)
+{
+	for(;;)
+	{
+		int key = _getch();
+
+		if (key == KEY_ESCAPE || ((key | 32) == 'q'))
+			return 0;
+
+		if (key == 0 || key == 224)
+		{
+			key = _getch();
+
+			if (key == KEY_UP)
+				List_move_prev(list);
+
+			if (key == KEY_DOWN)
+				List_move_next(list);
+		}
+	}
+	return 1;
 }
 
 int main()
@@ -110,8 +236,9 @@ int main()
 	system("cls");
 
 	Console console = Console_create();
-	Console_mem_fill(&console, " ", 0x07);
-	Console_render(&console);
+	// Console_mem_fill(&console, " ", 0x07);
+	// Console_render(&console);
+	Console_set_cursor(&console, 0);
 
 	ListItem items[] = {
 		{1, "Far Cry"},
@@ -129,18 +256,36 @@ int main()
 		{13, "Submerged"},
 		{14, "The Witness"},
 		{15, "Vector"},
+		{16, "Far Cry"},
+		{17, "Firewatch"},
+		{18, "Grand Theft Auto - San Andreas"},
+		{19, "minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
+		{20, "Mirrors Edge"},
+		{21, "Mirrors Edge - Catalyst"},
+		{22, "over the hill"},
+		{23, "Portal 2"},
+		{24, "Quake Enhanced"},
+		{25, "Shadow Tactics - Blades of the Shogun"},
+		{26, "Shadow Tactics Blades of the Shogun - Aiko's Choice"},
+		{27, "Stray"},
+		{28, "Submerged"},
+		{29, "The Witness"},
+		{30, "Vector"},
 	};
 
 	List list = {
 		.console        = &console,
 		.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
+		.line           = malloc(LIST_WIDTH),
 		.size           = 0,
 		.capacity       = LIST_DEFAULT_CAPACITY,
-		.width          = 32,
+		.width          = LIST_WIDTH,
 		.height         = 12,
 		.attr           = 0x3f,
-		.selected_attr  = 0x0F,
+		.selected_attr  = 0xF0,
 		.selected_index = 0,
+		.cursor_index   = 0,
+		.pos            = { 4, 4 },
 	};
 
 	for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
@@ -148,12 +293,13 @@ int main()
 		List_add(&list, &items[i]);
 	}
 
-	List_render(&list);
+	// List_add(&list, &(ListItem){16, "Unreal Tournament 2004"});
 
+	List_render(&list, 0);
+	List_listen(&list);
 	List_free(&list);
 	Console_mem_free(&console);
-
-	// _getch();
+	Console_set_cursor(&console, 1);
 
 	return 0;
 }
