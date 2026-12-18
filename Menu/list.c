@@ -22,7 +22,7 @@ typedef struct {
 typedef struct {
 	Console *console;
 	ListItem *items;
-	char *line;
+	char *line_buff;
 	uint16_t size;
 	uint16_t capacity;
 	uint16_t width;
@@ -57,11 +57,11 @@ void List_free(List *list)
 	if (list->items)
 		free(list->items);
 
-	if (list->line)
-		free(list->line);
+	if (list->line_buff)
+		free(list->line_buff);
 
 	list->items = NULL;
-	list->line = NULL;
+	list->line_buff = NULL;
 }
 
 // =============================================================================
@@ -92,28 +92,28 @@ void* List_add(List *list, ListItem *item)
 // =============================================================================
 // @@@ + List_render
 // =============================================================================
-void List_render(List *list, int offset_index)
+void List_render(List *list)
 {
 	if (list->height > list->size)
 		list->height = list->size;
 
 	for (uint16_t i = 0; i < list->height; i++)
 	{
-		ListItem *item = list->items + offset_index + i;
+		ListItem *item = list->items + i;
 
-		memset(list->line, ' ', list->width);
+		memset(list->line_buff, ' ', list->width);
 		/*memcpy(
-			list->line + 1,
+			list->line_buff + 1,
 			item->name,
 			strlen(item->name) > list->width - 2
 				? list->width - 2
 				: strlen(item->name)
 		);*/
-		sprintf(list->line, " %3d: %-*.*s ", item->id, list->width - 7, list->width - 7, item->name);
+		sprintf(list->line_buff, " %3d: %-*.*s ", item->id, list->width - 7, list->width - 7, item->name);
 
 		WriteConsoleOutputCharacter(
 			list->console->handle,
-			list->line,
+			list->line_buff,
 			list->width,
 			(COORD){list->pos.X, list->pos.Y + i},
 			&list->console->written
@@ -133,6 +133,28 @@ void List_render(List *list, int offset_index)
 		list->selected_attr,
 		list->selected_index
 	);
+}
+
+// =============================================================================
+// @@@ + List_scroll
+// =============================================================================
+void List_scroll(List *list, int offset_index)
+{
+	for (uint16_t i = 0; i < list->height; i++)
+	{
+		ListItem *item = list->items + offset_index + i;
+
+		memset(list->line_buff, ' ', list->width);
+		sprintf(list->line_buff, " %3d: %-*.*s ", item->id, list->width - 7, list->width - 7, item->name);
+
+		WriteConsoleOutputCharacter(
+			list->console->handle,
+			list->line_buff,
+			list->width,
+			(COORD){list->pos.X, list->pos.Y + i},
+			&list->console->written
+		);
+	}
 }
 
 // =============================================================================
@@ -173,7 +195,7 @@ void List_move_next(List *list)
 		list->cursor_index++;
 
 	if (list->selected_index < list->cursor_index)
-		List_render(list, list->cursor_index - list->selected_index);
+		List_scroll(list, list->cursor_index - list->selected_index);
 }
 
 // =============================================================================
@@ -201,7 +223,7 @@ void List_move_prev(List *list)
 		list->cursor_index--;
 
 		if (list->selected_index == 0)
-			List_render(list, list->cursor_index - list->selected_index);
+			List_scroll(list, list->cursor_index - list->selected_index);
 	}
 }
 
@@ -276,7 +298,7 @@ int main()
 	List list = {
 		.console        = &console,
 		.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
-		.line           = malloc(LIST_WIDTH),
+		.line_buff           = malloc(LIST_WIDTH),
 		.size           = 0,
 		.capacity       = LIST_DEFAULT_CAPACITY,
 		.width          = LIST_WIDTH,
@@ -295,7 +317,7 @@ int main()
 
 	// List_add(&list, &(ListItem){16, "Unreal Tournament 2004"});
 
-	List_render(&list, 0);
+	List_render(&list);
 	List_listen(&list);
 	List_free(&list);
 	Console_mem_free(&console);
