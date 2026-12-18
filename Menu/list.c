@@ -27,10 +27,13 @@ typedef struct {
 	uint16_t capacity;
 	uint16_t width;
 	uint16_t height;
+	uint16_t _width;
+	uint16_t _height;
 	uint16_t attr;
 	uint16_t selected_attr;
 	uint16_t selected_index;
 	uint16_t cursor_index;
+	uint8_t  is_frame_enabled;
 	COORD pos;
 
 } List;
@@ -42,11 +45,25 @@ void List_select(List *list, uint16_t attr, int focus_index);
 // =============================================================================
 List List_create()
 {
-	return (List) {
-		.items    = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
-		.size     = 0,
-		.capacity = LIST_DEFAULT_CAPACITY,
+	List list = {
+		.items            = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
+		.line_buff        = malloc(LIST_WIDTH),
+		.size             = 0,
+		.capacity         = LIST_DEFAULT_CAPACITY,
+		.width            = LIST_WIDTH,
+		.height           = 12,
+		.attr             = 0x3f,
+		.selected_attr    = 0xF0,
+		.selected_index   = 0,
+		.cursor_index     = 0,
+		.pos              = { 4, 4 },
+		.is_frame_enabled = 0,
 	};
+
+	list._width  = list.is_frame_enabled ? list.width  - 2 : list.width;
+	list._height = list.is_frame_enabled ? list.height - 2 : list.height;
+
+	return list;
 }
 
 // =============================================================================
@@ -94,27 +111,27 @@ void* List_add(List *list, ListItem *item)
 // =============================================================================
 void List_render(List *list)
 {
-	if (list->height > list->size)
-		list->height = list->size;
+	if (list->_height > list->size)
+		list->_height = list->size;
 
-	for (uint16_t i = 0; i < list->height; i++)
+	for (uint16_t i = 0; i < list->_height; i++)
 	{
 		ListItem *item = list->items + i;
 
-		memset(list->line_buff, ' ', list->width);
+		memset(list->line_buff, ' ', list->_width);
 		/*memcpy(
 			list->line_buff + 1,
 			item->name,
-			strlen(item->name) > list->width - 2
-				? list->width - 2
+			strlen(item->name) > list->_width - 2
+				? list->_width - 2
 				: strlen(item->name)
 		);*/
-		sprintf(list->line_buff, " %3d: %-*.*s ", item->id, list->width - 7, list->width - 7, item->name);
+		sprintf(list->line_buff, " %3d: %-*.*s ", item->id, list->_width - 7, list->_width - 7, item->name);
 
 		WriteConsoleOutputCharacter(
 			list->console->handle,
 			list->line_buff,
-			list->width,
+			list->_width,
 			(COORD){list->pos.X, list->pos.Y + i},
 			&list->console->written
 		);
@@ -122,7 +139,7 @@ void List_render(List *list)
 		FillConsoleOutputAttribute(
 			list->console->handle,
 			list->attr,
-			list->width,
+			list->_width,
 			(COORD){list->pos.X, list->pos.Y + i},
 			&list->console->written
 		);
@@ -140,17 +157,17 @@ void List_render(List *list)
 // =============================================================================
 void List_scroll(List *list, int offset_index)
 {
-	for (uint16_t i = 0; i < list->height; i++)
+	for (uint16_t i = 0; i < list->_height; i++)
 	{
 		ListItem *item = list->items + offset_index + i;
 
-		memset(list->line_buff, ' ', list->width);
-		sprintf(list->line_buff, " %3d: %-*.*s ", item->id, list->width - 7, list->width - 7, item->name);
+		memset(list->line_buff, ' ', list->_width);
+		sprintf(list->line_buff, " %3d: %-*.*s ", item->id, list->_width - 7, list->_width - 7, item->name);
 
 		WriteConsoleOutputCharacter(
 			list->console->handle,
 			list->line_buff,
-			list->width,
+			list->_width,
 			(COORD){list->pos.X, list->pos.Y + i},
 			&list->console->written
 		);
@@ -165,7 +182,7 @@ void List_select(List *list, uint16_t attr, int selected_index)
 	FillConsoleOutputAttribute(
 		list->console->handle,
 		attr,
-		list->width,
+		list->_width,
 		(COORD){list->pos.X, list->pos.Y + selected_index},
 		&list->console->written
 	);
@@ -176,7 +193,7 @@ void List_select(List *list, uint16_t attr, int selected_index)
 // =============================================================================
 void List_move_next(List *list)
 {
-	if (list->selected_index < list->height - 1)
+	if (list->selected_index < list->_height - 1)
 	{
 		List_select(
 			list,
@@ -295,6 +312,9 @@ int main()
 		{30, "Vector"},
 	};
 
+	List list = List_create();
+	list.console = &console;
+	/*
 	List list = {
 		.console        = &console,
 		.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
@@ -309,7 +329,7 @@ int main()
 		.cursor_index   = 0,
 		.pos            = { 4, 4 },
 	};
-
+	*/
 	for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
 	{
 		List_add(&list, &items[i]);
