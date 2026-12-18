@@ -9,20 +9,21 @@
 #define CONSOLE_IMPLEMENTATION
 #include "h/console.h"
 
-
 #define LIST_DEFAULT_CAPACITY 16
 #define LIST_WIDTH 32
 
+// #define WCHAR wchar_t
+
 typedef struct {
 	uint32_t id;
-	const char *name;
+	const WCHAR *name;
 
 } ListItem;
 
 typedef struct {
 	Console *console;
 	ListItem *items;
-	char *line_buff;
+	WCHAR *line_buff;
 	uint16_t size;
 	uint16_t capacity;
 	uint16_t width;
@@ -47,7 +48,7 @@ List List_create()
 {
 	List list = {
 		.items            = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
-		.line_buff        = malloc(LIST_WIDTH),
+		.line_buff        = malloc(LIST_WIDTH * sizeof(WCHAR)),
 		.size             = 0,
 		.capacity         = LIST_DEFAULT_CAPACITY,
 		.width            = LIST_WIDTH,
@@ -126,9 +127,9 @@ void List_render(List *list)
 				? list->_width - 2
 				: strlen(item->name)
 		);*/
-		sprintf(list->line_buff, " %3d: %-*.*s ", item->id, list->_width - 7, list->_width - 7, item->name);
+		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->_width - 7, list->_width - 7, item->name);
 
-		WriteConsoleOutputCharacter(
+		WriteConsoleOutputCharacterW(
 			list->console->handle,
 			list->line_buff,
 			list->_width,
@@ -162,9 +163,9 @@ void List_scroll(List *list, int offset_index)
 		ListItem *item = list->items + offset_index + i;
 
 		memset(list->line_buff, ' ', list->_width);
-		sprintf(list->line_buff, " %3d: %-*.*s ", item->id, list->_width - 7, list->_width - 7, item->name);
+		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->_width - 7, list->_width - 7, item->name);
 
-		WriteConsoleOutputCharacter(
+		WriteConsoleOutputCharacterW(
 			list->console->handle,
 			list->line_buff,
 			list->_width,
@@ -280,36 +281,37 @@ int main()
 	Console_set_cursor(&console, 0);
 
 	ListItem items[] = {
-		{1, "Far Cry"},
-		{2, "Firewatch"},
-		{3, "Grand Theft Auto - San Andreas"},
-		{4, "minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
-		{5, "Mirrors Edge"},
-		{6, "Mirrors Edge - Catalyst"},
-		{7, "over the hill"},
-		{8, "Portal 2"},
-		{9, "Quake Enhanced"},
-		{10, "Shadow Tactics - Blades of the Shogun"},
-		{11, "Shadow Tactics Blades of the Shogun - Aiko's Choice"},
-		{12, "Stray"},
-		{13, "Submerged"},
-		{14, "The Witness"},
-		{15, "Vector"},
-		{16, "Far Cry"},
-		{17, "Firewatch"},
-		{18, "Grand Theft Auto - San Andreas"},
-		{19, "minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
-		{20, "Mirrors Edge"},
-		{21, "Mirrors Edge - Catalyst"},
-		{22, "over the hill"},
-		{23, "Portal 2"},
-		{24, "Quake Enhanced"},
-		{25, "Shadow Tactics - Blades of the Shogun"},
-		{26, "Shadow Tactics Blades of the Shogun - Aiko's Choice"},
-		{27, "Stray"},
-		{28, "Submerged"},
-		{29, "The Witness"},
-		{30, "Vector"},
+		{1, L"Far Cry"},
+		{2, L"Firewatch"},
+		{3, L"Grand Theft Auto - San Andreas"},
+		{4, L"minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
+		{5, L"Mirrors Edge"},
+		{6, L"Mirrors Edge - Catalyst"},
+		{7, L"over the hill"},
+		{8, L"Portal 2"},
+		{9, L"Quake Enhanced"},
+		{10, L"Shadow Tactics - Blades of the Shogun"},
+		{11, L"Shadow Tactics Blades of the Shogun - Aiko's Choice"},
+		{12, L"Stray"},
+		{13, L"Submerged"},
+		{14, L"The Witness"},
+		{15, L"Vector"},
+		{16, L"Far Cry"},
+		{17, L"Firewatch"},
+		{18, L"Grand Theft Auto - San Andreas"},
+		{19, L"minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
+		{20, L"Mirrors Edge"},
+		{21, L"Mirrors Edge - Catalyst"},
+		{22, L"over the hill"},
+		{23, L"Portal 2"},
+		{24, L"Quake Enhanced"},
+		{25, L"Shadow Tactics - Blades of the Shogun"},
+		{26, L"Shadow Tactics Blades of the Shogun - Aiko's Choice"},
+		{27, L"Stray"},
+		{28, L"Submerged"},
+		{29, L"The Witness"},
+		{30, L"Vector"},
+		{31, L"Вектор"},
 	};
 
 	List list = List_create();
