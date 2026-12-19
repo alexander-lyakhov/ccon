@@ -13,7 +13,7 @@
 #define LIST_WIDTH 32
 
 // #define WCHAR wchar_t
-
+/*
 typedef struct {
 	uint32_t id;
 	const WCHAR *name;
@@ -120,13 +120,7 @@ void List_render(List *list)
 		ListItem *item = list->items + i;
 
 		memset(list->line_buff, ' ', list->_width);
-		/*memcpy(
-			list->line_buff + 1,
-			item->name,
-			strlen(item->name) > list->_width - 2
-				? list->_width - 2
-				: strlen(item->name)
-		);*/
+		// memcpy( list->line_buff + 1, item->name, strlen(item->name) > list->_width - 2 ? list->_width - 2 : strlen(item->name) );
 		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->_width - 7, list->_width - 7, item->name);
 
 		WriteConsoleOutputCharacterW(
@@ -270,7 +264,7 @@ uint8_t List_listen(List *list)
 	}
 	return 1;
 }
-
+*/
 int main()
 {
 	system("cls");
