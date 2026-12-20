@@ -1,13 +1,17 @@
 #ifndef BaseList_H__
 #define BaseList_H__
 
+#ifndef WCHAR
+#define WCHAR wchar_t
+#endif
+
 typedef struct {
 	uint32_t id;
-	const WCHAR *name;
+	WCHAR *name;
 
 } ListItem;
 
-typedef struct {
+typedef struct BaseList {
 	Console *console;
 	ListItem *items;
 	WCHAR *line_buff;
@@ -28,7 +32,7 @@ typedef struct {
 //----------------------------------------------------------------------------------
 BaseList BaseList_create    ();
 void     BaseList_free      (BaseList *list);
-void*    BaseList_add       (BaseList *list, ListItem *item);
+void*    BaseList_add       (BaseList *list, int id, WCHAR *name);
 void     BaseList_render    (BaseList *list);
 void     BaseList_scroll    (BaseList *list, int offset_index);
 void     BaseList_select    (BaseList *list, uint16_t attr, int selected_index);
@@ -43,8 +47,8 @@ uint8_t  BaseList_listen    (BaseList *list);
 // #define BaseList_IMPLEMENTATION
 #ifdef BASE_LIST_IMPLEMENTATION
 
-#define BASE_LIST_DEFAULT_CAPACITY 16
-#define BASE_LIST_WIDTH 32
+#define LIST_DEFAULT_CAPACITY 16
+#define LIST_WIDTH 32
 
 // =============================================================================
 // @@@ + BaseList_create
@@ -52,11 +56,11 @@ uint8_t  BaseList_listen    (BaseList *list);
 BaseList BaseList_create()
 {
 	BaseList list = {
-		.items          = malloc(sizeof(ListItem) * BASE_LIST_DEFAULT_CAPACITY),
-		.line_buff      = malloc(BASE_LIST_WIDTH * sizeof(WCHAR)),
+		.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
+		.line_buff      = malloc(LIST_WIDTH * sizeof(WCHAR)),
 		.size           = 0,
-		.capacity       = BASE_LIST_DEFAULT_CAPACITY,
-		.width          = BASE_LIST_WIDTH,
+		.capacity       = LIST_DEFAULT_CAPACITY,
+		.width          = LIST_WIDTH,
 		.height         = 12,
 		.attr           = 0x3f,
 		.selected_attr  = 0xF0,
@@ -86,14 +90,16 @@ void BaseList_free(BaseList *list)
 // =============================================================================
 // @@@ + BaseList_add
 // =============================================================================
-void* BaseList_add(BaseList *list, ListItem *item)
+void* BaseList_add(BaseList *list, int id, WCHAR *name)
 {
+	// printf("BaseList_add. Item: %s\n", item->name);
+
 	if (list->size == list->capacity)
 	{
 		list->capacity = list->capacity
 			? list->capacity * 1.5
 			: 16;
-		
+			
 		list->items = realloc(
 			list->items,
 			list->capacity * sizeof(ListItem)
@@ -103,8 +109,10 @@ void* BaseList_add(BaseList *list, ListItem *item)
 			return NULL;
 	}
 
-	list->items[list->size++] = *item;
+	list->items[list->size++] = (ListItem){id, name};
 	
+	// wprintf(L"BaseList_add. Item: id = %3d, name = %s\n", id, name);
+
 	return list->items;
 }
 
@@ -113,6 +121,7 @@ void* BaseList_add(BaseList *list, ListItem *item)
 // =============================================================================
 void BaseList_render(BaseList *list)
 {
+
 	if (list->height > list->size)
 		list->height = list->size;
 
@@ -120,7 +129,7 @@ void BaseList_render(BaseList *list)
 	{
 		ListItem *item = list->items + i;
 
-		memset(list->line_buff, ' ', list->width);
+		memset(list->line_buff, L' ', list->width);
 		/*memcpy(
 			list->line_buff + 1,
 			item->name,
@@ -128,7 +137,7 @@ void BaseList_render(BaseList *list)
 				? list->width - 2
 				: strlen(item->name)
 		);*/
-		swprintf(list->line_buff, BASE_LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
+		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,
@@ -164,7 +173,7 @@ void BaseList_scroll(BaseList *list, int offset_index)
 		ListItem *item = list->items + offset_index + i;
 
 		memset(list->line_buff, ' ', list->width);
-		swprintf(list->line_buff, BASE_LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
+		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,

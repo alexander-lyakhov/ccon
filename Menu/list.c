@@ -9,8 +9,8 @@
 #define CONSOLE_IMPLEMENTATION
 #include "h/console.h"
 
-#define BASE_LIST_IMPLEMENTATION
-#include "h/base-list.h"
+#define LIST_IMPLEMENTATION
+#include "h/list.h"
 /*
 #define FRAME_LIST_IMPLEMENTATION
 #include "h/frame-list.h"
@@ -314,8 +314,9 @@ int main()
 		{31, L"Вектор"},
 	};
 
-	BaseList list = BaseList_create();
-	list.console = &console;
+	List list = List_create();
+	list.base.console = &console;
+	// list.console = &console;
 	/*
 	List list = {
 		.console        = &console,
@@ -334,14 +335,15 @@ int main()
 	*/
 	for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
 	{
-		BaseList_add(&list, &items[i]);
+		// List_add(&list, items[i].id, (WCHAR*)items[i].name);
+		list.add(&list.base, items[i].id, (WCHAR*)items[i].name);
 	}
 
 	// List_add(&list, &(ListItem){16, "Unreal Tournament 2004"});
 
-	BaseList_render(&list);
-	BaseList_listen(&list);
-	BaseList_free(&list);
+	List_render(&list);
+	List_listen(&list);
+	List_free(&list);
 	Console_mem_free(&console);
 	Console_set_cursor(&console, 1);
 
