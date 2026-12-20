@@ -1,5 +1,5 @@
-#ifndef LIST_H__
-#define LIST_H__
+#ifndef BaseList_H__
+#define BaseList_H__
 
 typedef struct {
 	uint32_t id;
@@ -19,72 +19,59 @@ typedef struct {
 	uint16_t selected_attr;
 	uint16_t selected_index;
 	uint16_t cursor_index;
-	uint8_t  is_frame_enabled;
 	COORD pos;
 
-} List;
+} BaseList;
 
 
 // public API
 //----------------------------------------------------------------------------------
-List    List_create    ();
-void    List_free      (List *list);
-void*   List_add       (List *list, ListItem *item);
-void    List_render    (List *list);
-void    List_scroll    (List *list, int offset_index);
-void    List_select    (List *list, uint16_t attr, int selected_index);
-void    List_move_next (List *list);
-void    List_move_prev (List *list);
-uint8_t List_listen    (List *list);
+BaseList BaseList_create    ();
+void     BaseList_free      (BaseList *list);
+void*    BaseList_add       (BaseList *list, ListItem *item);
+void     BaseList_render    (BaseList *list);
+void     BaseList_scroll    (BaseList *list, int offset_index);
+void     BaseList_select    (BaseList *list, uint16_t attr, int selected_index);
+void     BaseList_move_next (BaseList *list);
+void     BaseList_move_prev (BaseList *list);
+uint8_t  BaseList_listen    (BaseList *list);
 //----------------------------------------------------------------------------------
 // End of public API
 
-List List_create();
-void List_free(List *list);
-void* List_add(List *list, ListItem *item);
-void List_render(List *list);
-void List_scroll(List *list, int offset_index);
-void List_select(List *list, uint16_t attr, int selected_index);
-void List_move_next(List *list);
-void List_move_prev(List *list);
-uint8_t List_listen(List *list);
+#endif // End of BaseList_H__
 
+// #define BaseList_IMPLEMENTATION
+#ifdef BASE_LIST_IMPLEMENTATION
 
-#endif // End of LIST_H__
-
-// #define LIST_IMPLEMENTATION
-#ifdef LIST_IMPLEMENTATION
-
-#define LIST_DEFAULT_CAPACITY 16
-#define LIST_WIDTH 32
+#define BASE_LIST_DEFAULT_CAPACITY 16
+#define BASE_LIST_WIDTH 32
 
 // =============================================================================
-// @@@ + List_create
+// @@@ + BaseList_create
 // =============================================================================
-List List_create()
+BaseList BaseList_create()
 {
-	List list = {
-		.items            = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
-		.line_buff        = malloc(LIST_WIDTH * sizeof(WCHAR)),
-		.size             = 0,
-		.capacity         = LIST_DEFAULT_CAPACITY,
-		.width            = LIST_WIDTH,
-		.height           = 12,
-		.attr             = 0x3f,
-		.selected_attr    = 0xF0,
-		.selected_index   = 0,
-		.cursor_index     = 0,
-		.pos              = { 4, 4 },
-		.is_frame_enabled = 0,
+	BaseList list = {
+		.items          = malloc(sizeof(ListItem) * BASE_LIST_DEFAULT_CAPACITY),
+		.line_buff      = malloc(BASE_LIST_WIDTH * sizeof(WCHAR)),
+		.size           = 0,
+		.capacity       = BASE_LIST_DEFAULT_CAPACITY,
+		.width          = BASE_LIST_WIDTH,
+		.height         = 12,
+		.attr           = 0x3f,
+		.selected_attr  = 0xF0,
+		.selected_index = 0,
+		.cursor_index   = 0,
+		.pos            = { 4, 4 },
 	};
 
 	return list;
 }
 
 // =============================================================================
-// @@@ + List_free
+// @@@ + BaseList_free
 // =============================================================================
-void List_free(List *list)
+void BaseList_free(BaseList *list)
 {
 	if (list->items)
 		free(list->items);
@@ -97,9 +84,9 @@ void List_free(List *list)
 }
 
 // =============================================================================
-// @@@ + List_add
+// @@@ + BaseList_add
 // =============================================================================
-void* List_add(List *list, ListItem *item)
+void* BaseList_add(BaseList *list, ListItem *item)
 {
 	if (list->size == list->capacity)
 	{
@@ -122,9 +109,9 @@ void* List_add(List *list, ListItem *item)
 }
 
 // =============================================================================
-// @@@ + List_render
+// @@@ + BaseList_render
 // =============================================================================
-void List_render(List *list)
+void BaseList_render(BaseList *list)
 {
 	if (list->height > list->size)
 		list->height = list->size;
@@ -141,7 +128,7 @@ void List_render(List *list)
 				? list->width - 2
 				: strlen(item->name)
 		);*/
-		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
+		swprintf(list->line_buff, BASE_LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,
@@ -160,7 +147,7 @@ void List_render(List *list)
 		);
 	}
 
-	List_select(
+	BaseList_select(
 		list,
 		list->selected_attr,
 		list->selected_index
@@ -168,16 +155,16 @@ void List_render(List *list)
 }
 
 // =============================================================================
-// @@@ + List_scroll
+// @@@ + BaseList_scroll
 // =============================================================================
-void List_scroll(List *list, int offset_index)
+void BaseList_scroll(BaseList *list, int offset_index)
 {
 	for (uint16_t i = 0; i < list->height; i++)
 	{
 		ListItem *item = list->items + offset_index + i;
 
 		memset(list->line_buff, ' ', list->width);
-		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
+		swprintf(list->line_buff, BASE_LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,
@@ -190,9 +177,9 @@ void List_scroll(List *list, int offset_index)
 }
 
 // =============================================================================
-// @@@ + List_select
+// @@@ + BaseList_select
 // =============================================================================
-void List_select(List *list, uint16_t attr, int selected_index)
+void BaseList_select(BaseList *list, uint16_t attr, int selected_index)
 {
 	FillConsoleOutputAttribute(
 		list->console->handle,
@@ -204,19 +191,19 @@ void List_select(List *list, uint16_t attr, int selected_index)
 }
 
 // =============================================================================
-// @@@ + List_move_next
+// @@@ + BaseList_move_next
 // =============================================================================
-void List_move_next(List *list)
+void BaseList_move_next(BaseList *list)
 {
 	if (list->selected_index < list->height - 1)
 	{
-		List_select(
+		BaseList_select(
 			list,
 			list->attr,
 			list->selected_index++
 		);
 		
-		List_select(
+		BaseList_select(
 			list,
 			list->selected_attr,
 			list->selected_index
@@ -227,23 +214,23 @@ void List_move_next(List *list)
 		list->cursor_index++;
 
 	if (list->selected_index < list->cursor_index)
-		List_scroll(list, list->cursor_index - list->selected_index);
+		BaseList_scroll(list, list->cursor_index - list->selected_index);
 }
 
 // =============================================================================
-// @@@ + List_move_prev
+// @@@ + BaseList_move_prev
 // =============================================================================
-void List_move_prev(List *list)
+void BaseList_move_prev(BaseList *list)
 {
 	if (list->selected_index > 0)
 	{
-		List_select(
+		BaseList_select(
 			list,
 			list->attr,
 			list->selected_index--
 		);
 		
-		List_select(
+		BaseList_select(
 			list,
 			list->selected_attr,
 			list->selected_index
@@ -255,14 +242,14 @@ void List_move_prev(List *list)
 		list->cursor_index--;
 
 		if (list->selected_index == 0)
-			List_scroll(list, list->cursor_index - list->selected_index);
+			BaseList_scroll(list, list->cursor_index - list->selected_index);
 	}
 }
 
 // =============================================================================
-// @@@ + List_listen
+// @@@ + BaseList_listen
 // =============================================================================
-uint8_t List_listen(List *list)
+uint8_t BaseList_listen(BaseList *list)
 {
 	for(;;)
 	{
@@ -276,10 +263,10 @@ uint8_t List_listen(List *list)
 			key = _getch();
 
 			if (key == KEY_UP)
-				List_move_prev(list);
+				BaseList_move_prev(list);
 
 			if (key == KEY_DOWN)
-				List_move_next(list);
+				BaseList_move_next(list);
 		}
 	}
 	return 1;
