@@ -9,11 +9,17 @@
 #define CONSOLE_IMPLEMENTATION
 #include "h/console.h"
 
+// #define LIST_IMPLEMENTATION
+#include "h/list.h"
+
+#define FRAME_LIST_IMPLEMENTATION
+#include "h/frame-list.h"
+
+/*
 #define LIST_DEFAULT_CAPACITY 16
 #define LIST_WIDTH 32
 
 // #define WCHAR wchar_t
-/*
 typedef struct {
 	uint32_t id;
 	const WCHAR *name;

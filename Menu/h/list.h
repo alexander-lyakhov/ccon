@@ -1,42 +1,62 @@
 #ifndef LIST_H__
 #define LIST_H__
 
-	typedef struct {
-		uint32_t id;
-		const WCHAR *name;
+typedef struct {
+	uint32_t id;
+	const WCHAR *name;
 
-	} ListItem;
+} ListItem;
 
-	typedef struct {
-		Console *console;
-		ListItem *items;
-		WCHAR *line_buff;
-		uint16_t size;
-		uint16_t capacity;
-		uint16_t width;
-		uint16_t height;
-		uint16_t _width;
-		uint16_t _height;
-		uint16_t attr;
-		uint16_t selected_attr;
-		uint16_t selected_index;
-		uint16_t cursor_index;
-		uint8_t  is_frame_enabled;
-		COORD pos;
+typedef struct {
+	Console *console;
+	ListItem *items;
+	WCHAR *line_buff;
+	uint16_t size;
+	uint16_t capacity;
+	uint16_t width;
+	uint16_t height;
+	uint16_t attr;
+	uint16_t selected_attr;
+	uint16_t selected_index;
+	uint16_t cursor_index;
+	uint8_t  is_frame_enabled;
+	COORD pos;
 
-	} List;
+} List;
 
 
-	// public API
-	//----------------------------------------------------------------------------------
+// public API
+//----------------------------------------------------------------------------------
+List    List_create    ();
+void    List_free      (List *list);
+void*   List_add       (List *list, ListItem *item);
+void    List_render    (List *list);
+void    List_scroll    (List *list, int offset_index);
+void    List_select    (List *list, uint16_t attr, int selected_index);
+void    List_move_next (List *list);
+void    List_move_prev (List *list);
+uint8_t List_listen    (List *list);
+//----------------------------------------------------------------------------------
+// End of public API
 
-	//----------------------------------------------------------------------------------
-	// End of public API
+List List_create();
+void List_free(List *list);
+void* List_add(List *list, ListItem *item);
+void List_render(List *list);
+void List_scroll(List *list, int offset_index);
+void List_select(List *list, uint16_t attr, int selected_index);
+void List_move_next(List *list);
+void List_move_prev(List *list);
+uint8_t List_listen(List *list);
+
 
 #endif // End of LIST_H__
 
-// #define _IMPLEMENTATION
+// #define LIST_IMPLEMENTATION
 #ifdef LIST_IMPLEMENTATION
+
+#define LIST_DEFAULT_CAPACITY 16
+#define LIST_WIDTH 32
 
 // =============================================================================
 // @@@ + List_create
@@ -57,9 +77,6 @@ List List_create()
 		.pos              = { 4, 4 },
 		.is_frame_enabled = 0,
 	};
-
-	list._width  = list.is_frame_enabled ? list.width  - 2 : list.width;
-	list._height = list.is_frame_enabled ? list.height - 2 : list.height;
 
 	return list;
 }
@@ -109,27 +126,27 @@ void* List_add(List *list, ListItem *item)
 // =============================================================================
 void List_render(List *list)
 {
-	if (list->_height > list->size)
-		list->_height = list->size;
+	if (list->height > list->size)
+		list->height = list->size;
 
-	for (uint16_t i = 0; i < list->_height; i++)
+	for (uint16_t i = 0; i < list->height; i++)
 	{
 		ListItem *item = list->items + i;
 
-		memset(list->line_buff, ' ', list->_width);
+		memset(list->line_buff, ' ', list->width);
 		/*memcpy(
 			list->line_buff + 1,
 			item->name,
-			strlen(item->name) > list->_width - 2
-				? list->_width - 2
+			strlen(item->name) > list->width - 2
+				? list->width - 2
 				: strlen(item->name)
 		);*/
-		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->_width - 7, list->_width - 7, item->name);
+		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,
 			list->line_buff,
-			list->_width,
+			list->width,
 			(COORD){list->pos.X, list->pos.Y + i},
 			&list->console->written
 		);
@@ -137,7 +154,7 @@ void List_render(List *list)
 		FillConsoleOutputAttribute(
 			list->console->handle,
 			list->attr,
-			list->_width,
+			list->width,
 			(COORD){list->pos.X, list->pos.Y + i},
 			&list->console->written
 		);
@@ -155,17 +172,17 @@ void List_render(List *list)
 // =============================================================================
 void List_scroll(List *list, int offset_index)
 {
-	for (uint16_t i = 0; i < list->_height; i++)
+	for (uint16_t i = 0; i < list->height; i++)
 	{
 		ListItem *item = list->items + offset_index + i;
 
-		memset(list->line_buff, ' ', list->_width);
-		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->_width - 7, list->_width - 7, item->name);
+		memset(list->line_buff, ' ', list->width);
+		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,
 			list->line_buff,
-			list->_width,
+			list->width,
 			(COORD){list->pos.X, list->pos.Y + i},
 			&list->console->written
 		);
@@ -180,7 +197,7 @@ void List_select(List *list, uint16_t attr, int selected_index)
 	FillConsoleOutputAttribute(
 		list->console->handle,
 		attr,
-		list->_width,
+		list->width,
 		(COORD){list->pos.X, list->pos.Y + selected_index},
 		&list->console->written
 	);
@@ -191,7 +208,7 @@ void List_select(List *list, uint16_t attr, int selected_index)
 // =============================================================================
 void List_move_next(List *list)
 {
-	if (list->selected_index < list->_height - 1)
+	if (list->selected_index < list->height - 1)
 	{
 		List_select(
 			list,
