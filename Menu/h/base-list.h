@@ -120,6 +120,20 @@ void* BaseList_add(void *l, int id, WCHAR *name)
 }
 
 // =============================================================================
+// @@@ + BaseList_set_line
+// =============================================================================
+static void BaseList_set_line(BaseList *list, ListItem *item)
+{
+	swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ",
+		item->id,
+		list->width - 7,
+		list->width - 7,
+		item->name
+	);
+	// 7 потому, что 1 пробел слева + 3 символа для числа + 1 символ ":" + 1 пробел после двоеточия + 1 пробел справа
+}
+
+// =============================================================================
 // @@@ + BaseList_render
 // =============================================================================
 void BaseList_render(BaseList *list)
@@ -140,7 +154,7 @@ void BaseList_render(BaseList *list)
 				? list->width - 2
 				: strlen(item->name)
 		);*/
-		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
+		BaseList_set_line(list, item);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,
@@ -175,8 +189,7 @@ void BaseList_scroll(BaseList *list, int offset_index)
 	{
 		ListItem *item = list->items + offset_index + i;
 
-		memset(list->line_buff, ' ', list->width);
-		swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ", item->id, list->width - 7, list->width - 7, item->name);
+		BaseList_set_line(list, item);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,
