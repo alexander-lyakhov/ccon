@@ -336,7 +336,7 @@ int main()
 	for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
 	{
 		// List_add(&list, items[i].id, (WCHAR*)items[i].name);
-		list.add(&list.base, items[i].id, (WCHAR*)items[i].name);
+		list.add(&list, items[i].id, (WCHAR*)items[i].name);
 	}
 
 	// List_add(&list, &(ListItem){16, "Unreal Tournament 2004"});

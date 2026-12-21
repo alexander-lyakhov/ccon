@@ -32,7 +32,7 @@ typedef struct BaseList {
 //----------------------------------------------------------------------------------
 BaseList BaseList_create    ();
 void     BaseList_free      (BaseList *list);
-void*    BaseList_add       (BaseList *list, int id, WCHAR *name);
+void*    BaseList_add       (void *list, int id, WCHAR *name);
 void     BaseList_render    (BaseList *list);
 void     BaseList_scroll    (BaseList *list, int offset_index);
 void     BaseList_select    (BaseList *list, uint16_t attr, int selected_index);
@@ -46,6 +46,8 @@ uint8_t  BaseList_listen    (BaseList *list);
 
 // #define BaseList_IMPLEMENTATION
 #ifdef BASE_LIST_IMPLEMENTATION
+
+#include <wchar.h>
 
 #define LIST_DEFAULT_CAPACITY 16
 #define LIST_WIDTH 32
@@ -90,9 +92,10 @@ void BaseList_free(BaseList *list)
 // =============================================================================
 // @@@ + BaseList_add
 // =============================================================================
-void* BaseList_add(BaseList *list, int id, WCHAR *name)
+void* BaseList_add(void *l, int id, WCHAR *name)
 {
 	// printf("BaseList_add. Item: %s\n", item->name);
+	BaseList *list = l;
 
 	if (list->size == list->capacity)
 	{
@@ -129,7 +132,7 @@ void BaseList_render(BaseList *list)
 	{
 		ListItem *item = list->items + i;
 
-		memset(list->line_buff, L' ', list->width);
+		// memset(list->line_buff, L' ', list->width);
 		/*memcpy(
 			list->line_buff + 1,
 			item->name,
