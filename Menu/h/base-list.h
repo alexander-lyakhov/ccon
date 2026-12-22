@@ -27,7 +27,6 @@ typedef struct BaseList {
 	void (*onscroll)(void*, int);
 } BaseList;
 
-
 // public API
 //----------------------------------------------------------------------------------
 BaseList BaseList_create    ();
@@ -95,7 +94,6 @@ void BaseList_free(BaseList *list)
 // =============================================================================
 void* BaseList_add(void *l, int id, WCHAR *name)
 {
-	// printf("BaseList_add. Item: %s\n", item->name);
 	BaseList *list = l;
 
 	if (list->size == list->capacity)
@@ -115,8 +113,6 @@ void* BaseList_add(void *l, int id, WCHAR *name)
 
 	list->items[list->size++] = (ListItem){id, name};
 	
-	// wprintf(L"BaseList_add. Item: id = %3d, name = %s\n", id, name);
-
 	return list->items;
 }
 

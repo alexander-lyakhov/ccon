@@ -192,7 +192,10 @@ void List_update_scrollbar(void *target, int thumb_index_pos)
 				base->console->handle,
 				L"░",
 				1,
-				(COORD){list->pos.X + list->width - 1, base->pos.Y + list->thumb_index_pos},
+				(COORD){
+					list->pos.X + list->width - 1, 
+					base->pos.Y + list->thumb_index_pos
+				},
 				&base->console->written
 			);
 
@@ -200,7 +203,10 @@ void List_update_scrollbar(void *target, int thumb_index_pos)
 			base->console->handle,
 			L"■",
 			1,
-			(COORD){list->pos.X + list->width - 1, base->pos.Y + thumb_index_pos},
+			(COORD){
+				list->pos.X + list->width - 1,
+				base->pos.Y + thumb_index_pos
+			},
 			&base->console->written
 		);
 
