@@ -9,8 +9,6 @@ typedef struct List {
 	WCHAR *title;
 	uint16_t width;
 	uint16_t height;
-	uint16_t attr;
-	uint16_t selected_attr;
 	uint16_t frame_attr;
 	uint16_t title_attr;
 	short    thumb_index_pos;
@@ -40,10 +38,11 @@ void    List_update_scrollbar(void *target, int thumb_index_pos);
 #define FRAME_TRACK        0x2591 /* ░ */
 #define FRAME_THUMB        0x25A0 /* ■ */
 
-#define List_add(list, id, name)  BaseList_add((BaseList*)(list), (id), (name))
-#define List_listen(list)         BaseList_listen((BaseList*)(list))
-#define List_free(list)           BaseList_free((BaseList*)(list))
-#define List_set_attr(list, attr) &(list)->base.attr = (attr)     
+#define List_add(list, id, name)           BaseList_add((BaseList*)(list), (id), (name))
+#define List_listen(list)                  BaseList_listen((BaseList*)(list))
+#define List_free(list)                    BaseList_free((BaseList*)(list))
+#define List_set_attr(list, attr)          BaseList_set_attr((BaseList*)(list), attr)
+#define List_set_selected_attr(list, attr) BaseList_set_selected_attr((BaseList*)(list), attr)
 
 // =============================================================================
 // @@@ + List_create
@@ -60,8 +59,6 @@ List List_create()
 		.width           = 32,
 		.height          = 12,
 		.pos             = { 4, 4 },
-		.attr            = 0x07,
-		.selected_attr   = 0x70,
 		.frame_attr      = 0x07,
 		.title_attr      = 0x0A,
 		.thumb_index_pos = -1,
@@ -70,13 +67,11 @@ List List_create()
 	if (list.height < 3)
 		list.height = 3;
 
-	list.base.width         = list.width - 2;
-	list.base.height        = list.height - 2;
-	list.base.pos.X         = list.pos.X + 1;
-	list.base.pos.Y         = list.pos.Y + 1;
-	list.base.attr          = list.attr;
-	list.base.selected_attr = list.selected_attr;
-	list.base.onscroll      = List_update_scrollbar;
+	list.base.width    = list.width - 2;
+	list.base.height   = list.height - 2;
+	list.base.pos.X    = list.pos.X + 1;
+	list.base.pos.Y    = list.pos.Y + 1;
+	list.base.onscroll = List_update_scrollbar;
 	
 	return list;
 }

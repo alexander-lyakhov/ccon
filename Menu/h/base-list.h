@@ -51,6 +51,9 @@ uint8_t  BaseList_listen    (BaseList *list);
 #define LIST_DEFAULT_CAPACITY 16
 #define LINE_BUFF_SIZE 256
 
+#define BaseList_set_attr(__list, __attr)          (__list)->attr = (__attr)
+#define BaseList_set_selected_attr(__list, __attr) (__list)->selected_attr = (__attr)
+
 // =============================================================================
 // @@@ + BaseList_create
 // =============================================================================
@@ -63,8 +66,8 @@ BaseList BaseList_create()
 		.capacity       = LIST_DEFAULT_CAPACITY,
 		.width          = 32,
 		.height         = 12,
-		.attr           = 0x3f,
-		.selected_attr  = 0xF0,
+		.attr           = 0x07,
+		.selected_attr  = 0x70,
 		.selected_index = 0,
 		.cursor_index   = 0,
 		.pos            = { 4, 4 },

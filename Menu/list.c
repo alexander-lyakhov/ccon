@@ -57,23 +57,7 @@ int main()
 
 	List list = List_create();
 	list.base.console = &console;
-	// list.console = &console;
-	/*
-	List list = {
-		.console        = &console,
-		.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
-		.line_buff           = malloc(LIST_WIDTH),
-		.size           = 0,
-		.capacity       = LIST_DEFAULT_CAPACITY,
-		.width          = LIST_WIDTH,
-		.height         = 12,
-		.attr           = 0x3f,
-		.selected_attr  = 0xF0,
-		.selected_index = 0,
-		.cursor_index   = 0,
-		.pos            = { 4, 4 },
-	};
-	*/
+
 	for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
 	{
 		List_add(&list, items[i].id, items[i].name);
@@ -82,7 +66,8 @@ int main()
 
 	// List_add(&list, &(ListItem){16, "Unreal Tournament 2004"});
 
-	// List_set_attr(&list, 0x0a);
+	// List_set_attr(&list, 0x03);
+	// List_set_selected_attr(&list, 0x3f);
 	List_render(&list);
 	List_listen(&list);
 	List_free(&list);
