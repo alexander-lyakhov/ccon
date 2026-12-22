@@ -6,11 +6,13 @@
 
 typedef struct List {
 	BaseList base;
+	WCHAR *title;
 	uint16_t width;
 	uint16_t height;
 	uint16_t attr;
 	uint16_t selected_attr;
 	uint16_t frame_attr;
+	uint16_t title_attr;
 	short    thumb_index_pos;
 	COORD pos;
 	void* (*add)(void  *list, int id, WCHAR *name);
@@ -23,10 +25,6 @@ List    List_create          ();
 void    List_free            (List *list);
 void*   List_add             (List *list, int id, WCHAR *name);
 void    List_render          (List *list);
-// void    List_scroll          (List *list, int offset_index);
-// void    List_select          (List *list, uint16_t attr, int selected_index);
-// void    List_move_next       (List *list);
-// void    List_move_prev       (List *list);
 void    List_update_scrollbar(void *target, int thumb_index_pos);
 uint8_t List_listen          (List *list);
 //----------------------------------------------------------------------------------
@@ -44,7 +42,7 @@ uint8_t List_listen          (List *list);
 #define FRAME_HLINE        0x2500 /* ─ */
 #define FRAME_VLINE        0x2502 /* │ */
 #define FRAME_TRACK        0x2591 /* ░ */
-#define FRAME_THUMB        0x2593 /* ▓ */
+#define FRAME_THUMB        0x25A0 /* ■ */
 
 // =============================================================================
 // @@@ + List_create
@@ -55,6 +53,9 @@ List List_create()
 
 	List list = {
 		.base            = base,
+		// .title           = L"Очень длинный заголовокб который не должен поместиться",
+		// .title           = L"Menu",
+		// .title = L"",
 		.width           = LIST_WIDTH,
 		.height          = 12,
 		.pos             = { 4, 4 },
@@ -62,6 +63,7 @@ List List_create()
 		.attr            = 0x07,
 		.selected_attr   = 0x70,
 		.frame_attr      = 0x07,
+		.title_attr      = 0x0A,
 		.thumb_index_pos = -1,
 	};
 
@@ -72,7 +74,7 @@ List List_create()
 	list.base.attr          = list.attr;
 	list.base.selected_attr = list.selected_attr;
 	list.base.onscroll      = List_update_scrollbar;
-    
+	
 	return list;
 }
 
@@ -99,7 +101,6 @@ void* List_add(List *list, int id, WCHAR *name)
 // =============================================================================
 static void List_render_line(List *list, int line_index)
 {
-	// BaseList *base = &list->base;
 	BaseList *base = (BaseList*)list;
 
 	WriteConsoleOutputCharacterW(
@@ -120,6 +121,37 @@ static void List_render_line(List *list, int line_index)
 }
 
 // =============================================================================
+// @@@ + List_render_title
+// =============================================================================
+void List_render_title(List *list)
+{
+	BaseList *base = &list->base;
+
+	size_t len = wcslen(list->title) + 2;
+	
+	if (len > base->width)
+		len = base->width;
+
+	swprintf(base->line_buff + 1, len, L" %-*.*ls ", len, len, list->title);
+
+	WriteConsoleOutputCharacterW(
+		base->console->handle,
+		base->line_buff + 1,
+		len,
+		(COORD){list->pos.X + 1, list->pos.Y},
+		&base->console->written
+	);
+
+	FillConsoleOutputAttribute(
+		base->console->handle,
+		list->title_attr,
+		len,
+		(COORD){list->pos.X + 1, list->pos.Y},
+		&base->console->written
+	);
+}
+
+// =============================================================================
 // @@@ + List_render
 // =============================================================================
 void List_render(List *list)
@@ -131,12 +163,16 @@ void List_render(List *list)
 		base->height = base->size;
 		list->height = base->height + 2;
 	}
-	wmemset(base->line_buff, FRAME_HLINE, list->width);
 
+	wmemset(base->line_buff, FRAME_HLINE, list->width);
 	base->line_buff[0]               = FRAME_TOP_LEFT;
 	base->line_buff[list->width - 1] = FRAME_TOP_RIGHT;
 	List_render_line(list, 0);
 
+	if (list->title && *list->title)
+		List_render_title(list);
+
+	wmemset(base->line_buff, FRAME_HLINE, list->width);	
 	base->line_buff[0]               = FRAME_BOTTOM_LEFT;
 	base->line_buff[list->width - 1] = FRAME_BOTTOM_RIGHT;
 	List_render_line(list, list->height - 1);
@@ -146,18 +182,17 @@ void List_render(List *list)
 	for (uint16_t i = 0; i < base->height; i++)
 	{
 		wmemset(base->line_buff, L' ', list->width);
-
 		base->line_buff[0]               = FRAME_VLINE;
 		base->line_buff[list->width - 1] = overflow ? FRAME_TRACK : FRAME_VLINE;
-
 		List_render_line(list, i + 1);
 	}
+
 	BaseList_render(&list->base);
 	List_update_scrollbar(list, 0);
 }
 
 // =============================================================================
-// @@@ + List_update_scrollba2r
+// @@@ + List_update_scrollbar
 // =============================================================================
 void List_update_scrollbar(void *target, int thumb_index_pos)
 {
@@ -179,8 +214,7 @@ void List_update_scrollbar(void *target, int thumb_index_pos)
 
 		WriteConsoleOutputCharacterW(
 			base->console->handle,
-			L"▓",
-			// (WCHAR*)FRAME_THUMB,
+			L"■",
 			1,
 			(COORD){list->pos.X + list->width - 1, base->pos.Y + thumb_index_pos},
 			&base->console->written
