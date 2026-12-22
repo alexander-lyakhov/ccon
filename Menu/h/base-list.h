@@ -199,9 +199,6 @@ void BaseList_scroll(BaseList *list, int offset_index)
 			(COORD){list->pos.X, list->pos.Y + i},
 			&list->console->written
 		);
-
-		/*if (list->onscroll)
-			list->onscroll(list, list->selected_index * list->height / list->size);*/
 	}
 }
 
@@ -244,6 +241,9 @@ void BaseList_move_next(BaseList *list)
 
 	if (list->selected_index < list->cursor_index)
 		BaseList_scroll(list, list->cursor_index - list->selected_index);
+
+	if (list->onscroll)
+		list->onscroll(list, list->cursor_index * list->height / list->size);
 }
 
 // =============================================================================
@@ -273,6 +273,9 @@ void BaseList_move_prev(BaseList *list)
 		if (list->selected_index == 0)
 			BaseList_scroll(list, list->cursor_index - list->selected_index);
 	}
+
+	if (list->onscroll)
+		list->onscroll(list, list->cursor_index * list->height / list->size);
 }
 
 // =============================================================================

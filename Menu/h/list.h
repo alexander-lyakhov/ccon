@@ -9,8 +9,9 @@ typedef struct List {
 	uint16_t width;
 	uint16_t height;
 	uint16_t attr;
+	uint16_t selected_attr;
 	uint16_t frame_attr;
-	uint16_t thumb_index_pos;
+	short    thumb_index_pos;
 	COORD pos;
 	void* (*add)(void  *list, int id, WCHAR *name);
 
@@ -22,10 +23,10 @@ List    List_create          ();
 void    List_free            (List *list);
 void*   List_add             (List *list, int id, WCHAR *name);
 void    List_render          (List *list);
-void    List_scroll          (List *list, int offset_index);
-void    List_select          (List *list, uint16_t attr, int selected_index);
-void    List_move_next       (List *list);
-void    List_move_prev       (List *list);
+// void    List_scroll          (List *list, int offset_index);
+// void    List_select          (List *list, uint16_t attr, int selected_index);
+// void    List_move_next       (List *list);
+// void    List_move_prev       (List *list);
 void    List_update_scrollbar(void *target, int thumb_index_pos);
 uint8_t List_listen          (List *list);
 //----------------------------------------------------------------------------------
@@ -43,7 +44,7 @@ uint8_t List_listen          (List *list);
 #define FRAME_HLINE        0x2500 /* ─ */
 #define FRAME_VLINE        0x2502 /* │ */
 #define FRAME_TRACK        0x2591 /* ░ */
-#define FRAME_THUMB        0x2588 /* █ */
+#define FRAME_THUMB        0x2593 /* ▓ */
 
 // =============================================================================
 // @@@ + List_create
@@ -59,16 +60,18 @@ List List_create()
 		.pos             = { 4, 4 },
 		.add             = BaseList_add,
 		.attr            = 0x07,
+		.selected_attr   = 0x70,
 		.frame_attr      = 0x07,
-		.thumb_index_pos = 0,
+		.thumb_index_pos = -1,
 	};
 
-	list.base.width    = list.width - 2;
-	list.base.height   = list.height - 2;
-	list.base.pos.X    = list.pos.X + 1;
-	list.base.pos.Y    = list.pos.Y + 1;
-	list.base.attr     = list.attr;
-	list.base.onscroll = List_update_scrollbar;
+	list.base.width         = list.width - 2;
+	list.base.height        = list.height - 2;
+	list.base.pos.X         = list.pos.X + 1;
+	list.base.pos.Y         = list.pos.Y + 1;
+	list.base.attr          = list.attr;
+	list.base.selected_attr = list.selected_attr;
+	list.base.onscroll      = List_update_scrollbar;
     
 	return list;
 }
@@ -96,7 +99,8 @@ void* List_add(List *list, int id, WCHAR *name)
 // =============================================================================
 static void List_render_line(List *list, int line_index)
 {
-	BaseList *base = &list->base;
+	// BaseList *base = &list->base;
+	BaseList *base = (BaseList*)list;
 
 	WriteConsoleOutputCharacterW(
 		base->console->handle,
@@ -120,7 +124,6 @@ static void List_render_line(List *list, int line_index)
 // =============================================================================
 void List_render(List *list)
 {
-	// return BaseList_render(&list->base);
 	BaseList *base = &list->base;
 
 	if (base->height > base->size)
@@ -138,33 +141,53 @@ void List_render(List *list)
 	base->line_buff[list->width - 1] = FRAME_BOTTOM_RIGHT;
 	List_render_line(list, list->height - 1);
 
+	uint8_t overflow = base->height != base->size;
+
 	for (uint16_t i = 0; i < base->height; i++)
 	{
 		wmemset(base->line_buff, L' ', list->width);
 
 		base->line_buff[0]               = FRAME_VLINE;
-		base->line_buff[list->width - 1] = FRAME_TRACK;
+		base->line_buff[list->width - 1] = overflow ? FRAME_TRACK : FRAME_VLINE;
 
 		List_render_line(list, i + 1);
 	}
 	BaseList_render(&list->base);
+	List_update_scrollbar(list, 0);
 }
 
 // =============================================================================
-// @@@ + List_update_scrollbar
+// @@@ + List_update_scrollba2r
 // =============================================================================
 void List_update_scrollbar(void *target, int thumb_index_pos)
 {
-	/*List *list = target;
+	List *list = target;
 	BaseList *base = target;
 
-	WriteConsoleOutputCharacterW(
-		base->console->handle,
-		L"░",
-		1,
-		(COORD){list->pos.X + list->width - 1, base->pos.Y + thumb_index_pos},
-		&base->console->written
-	);*/
+	if (base->height == base->size) return;
+
+	if (list->thumb_index_pos != thumb_index_pos)
+	{
+		if (list->thumb_index_pos >= 0)
+			WriteConsoleOutputCharacterW(
+				base->console->handle,
+				L"░",
+				1,
+				(COORD){list->pos.X + list->width - 1, base->pos.Y + list->thumb_index_pos},
+				&base->console->written
+			);
+
+		WriteConsoleOutputCharacterW(
+			base->console->handle,
+			L"▓",
+			// (WCHAR*)FRAME_THUMB,
+			1,
+			(COORD){list->pos.X + list->width - 1, base->pos.Y + thumb_index_pos},
+			&base->console->written
+		);
+
+		list->thumb_index_pos = thumb_index_pos;
+	}
 }
 
 // =============================================================================
