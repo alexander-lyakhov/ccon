@@ -82,6 +82,7 @@ int main()
 
 	// List_add(&list, &(ListItem){16, "Unreal Tournament 2004"});
 
+	// List_set_attr(&list, 0x0a);
 	List_render(&list);
 	List_listen(&list);
 	List_free(&list);

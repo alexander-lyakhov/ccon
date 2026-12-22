@@ -49,7 +49,7 @@ uint8_t  BaseList_listen    (BaseList *list);
 #include <wchar.h>
 
 #define LIST_DEFAULT_CAPACITY 16
-#define LIST_WIDTH 32
+#define LINE_BUFF_SIZE 256
 
 // =============================================================================
 // @@@ + BaseList_create
@@ -58,10 +58,10 @@ BaseList BaseList_create()
 {
 	BaseList list = {
 		.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
-		.line_buff      = malloc(LIST_WIDTH * sizeof(WCHAR)),
+		.line_buff      = malloc(LINE_BUFF_SIZE * sizeof(WCHAR)),
 		.size           = 0,
 		.capacity       = LIST_DEFAULT_CAPACITY,
-		.width          = LIST_WIDTH,
+		.width          = 32,
 		.height         = 12,
 		.attr           = 0x3f,
 		.selected_attr  = 0xF0,
@@ -121,7 +121,7 @@ void* BaseList_add(void *l, int id, WCHAR *name)
 // =============================================================================
 static void BaseList_set_line(BaseList *list, ListItem *item)
 {
-	swprintf(list->line_buff, LIST_WIDTH, L" %3d: %-*.*ls ",
+	swprintf(list->line_buff, list->width, L" %3d: %-*.*ls ",
 		item->id,
 		list->width - 7,
 		list->width - 7,

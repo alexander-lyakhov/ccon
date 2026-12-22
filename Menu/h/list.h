@@ -40,9 +40,10 @@ void    List_update_scrollbar(void *target, int thumb_index_pos);
 #define FRAME_TRACK        0x2591 /* ░ */
 #define FRAME_THUMB        0x25A0 /* ■ */
 
-#define List_add(list, id, name) BaseList_add((BaseList*)(list), (id), (name))
-#define List_listen(list)        BaseList_listen((BaseList*)(list))
-#define List_free(list)          BaseList_free((BaseList*)(list));
+#define List_add(list, id, name)  BaseList_add((BaseList*)(list), (id), (name))
+#define List_listen(list)         BaseList_listen((BaseList*)(list))
+#define List_free(list)           BaseList_free((BaseList*)(list))
+#define List_set_attr(list, attr) &(list)->base.attr = (attr)     
 
 // =============================================================================
 // @@@ + List_create
@@ -56,7 +57,7 @@ List List_create()
 		// .title           = L"Очень длинный заголовокб который не должен поместиться",
 		// .title           = L"Menu",
 		// .title = L"",
-		.width           = LIST_WIDTH,
+		.width           = 32,
 		.height          = 12,
 		.pos             = { 4, 4 },
 		.attr            = 0x07,
