@@ -24,7 +24,7 @@ typedef struct BaseList {
 	uint16_t selected_index;
 	uint16_t cursor_index;
 	COORD pos;
-
+	void (*onscroll)(void*, int);
 } BaseList;
 
 
@@ -69,6 +69,7 @@ BaseList BaseList_create()
 		.selected_index = 0,
 		.cursor_index   = 0,
 		.pos            = { 4, 4 },
+		.onscroll       = NULL,
 	};
 
 	return list;
@@ -198,6 +199,9 @@ void BaseList_scroll(BaseList *list, int offset_index)
 			(COORD){list->pos.X, list->pos.Y + i},
 			&list->console->written
 		);
+
+		/*if (list->onscroll)
+			list->onscroll(list, list->selected_index * list->height / list->size);*/
 	}
 }
 

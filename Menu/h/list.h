@@ -10,6 +10,7 @@ typedef struct List {
 	uint16_t height;
 	uint16_t attr;
 	uint16_t frame_attr;
+	uint16_t thumb_index_pos;
 	COORD pos;
 	void* (*add)(void  *list, int id, WCHAR *name);
 
@@ -17,15 +18,16 @@ typedef struct List {
 
 // public API
 //----------------------------------------------------------------------------------
-List    List_create    ();
-void    List_free      (List *list);
-void*   List_add       (List *list, int id, WCHAR *name);
-void    List_render    (List *list);
-void    List_scroll    (List *list, int offset_index);
-void    List_select    (List *list, uint16_t attr, int selected_index);
-void    List_move_next (List *list);
-void    List_move_prev (List *list);
-uint8_t List_listen    (List *list);
+List    List_create          ();
+void    List_free            (List *list);
+void*   List_add             (List *list, int id, WCHAR *name);
+void    List_render          (List *list);
+void    List_scroll          (List *list, int offset_index);
+void    List_select          (List *list, uint16_t attr, int selected_index);
+void    List_move_next       (List *list);
+void    List_move_prev       (List *list);
+void    List_update_scrollbar(void *target, int thumb_index_pos);
+uint8_t List_listen          (List *list);
 //----------------------------------------------------------------------------------
 // End of public API
 
@@ -51,21 +53,23 @@ List List_create()
 	BaseList base = BaseList_create();
 
 	List list = {
-		.base       = base,
-		.width      = LIST_WIDTH,
-		.height     = 12,
-		.pos        = { 4, 4 },
-		.add        = BaseList_add,
-		.attr       = 0x07,
-		.frame_attr = 0x07,
+		.base            = base,
+		.width           = LIST_WIDTH,
+		.height          = 12,
+		.pos             = { 4, 4 },
+		.add             = BaseList_add,
+		.attr            = 0x07,
+		.frame_attr      = 0x07,
+		.thumb_index_pos = 0,
 	};
 
-	list.base.width  = list.width - 2;
-	list.base.height = list.height - 2;
-	list.base.pos.X  = list.pos.X + 1;
-	list.base.pos.Y  = list.pos.Y + 1;
-	list.base.attr   = list.attr;
-
+	list.base.width    = list.width - 2;
+	list.base.height   = list.height - 2;
+	list.base.pos.X    = list.pos.X + 1;
+	list.base.pos.Y    = list.pos.Y + 1;
+	list.base.attr     = list.attr;
+	list.base.onscroll = List_update_scrollbar;
+    
 	return list;
 }
 
@@ -144,6 +148,23 @@ void List_render(List *list)
 		List_render_line(list, i + 1);
 	}
 	BaseList_render(&list->base);
+}
+
+// =============================================================================
+// @@@ + List_update_scrollbar
+// =============================================================================
+void List_update_scrollbar(void *target, int thumb_index_pos)
+{
+	/*List *list = target;
+	BaseList *base = target;
+
+	WriteConsoleOutputCharacterW(
+		base->console->handle,
+		L"░",
+		1,
+		(COORD){list->pos.X + list->width - 1, base->pos.Y + thumb_index_pos},
+		&base->console->written
+	);*/
 }
 
 // =============================================================================
