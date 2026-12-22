@@ -15,18 +15,14 @@ typedef struct List {
 	uint16_t title_attr;
 	short    thumb_index_pos;
 	COORD pos;
-	void* (*add)(void  *list, int id, WCHAR *name);
 
 } List;
 
 // public API
 //----------------------------------------------------------------------------------
 List    List_create          ();
-void    List_free            (List *list);
-void*   List_add             (List *list, int id, WCHAR *name);
 void    List_render          (List *list);
 void    List_update_scrollbar(void *target, int thumb_index_pos);
-uint8_t List_listen          (List *list);
 //----------------------------------------------------------------------------------
 // End of public API
 
@@ -44,6 +40,10 @@ uint8_t List_listen          (List *list);
 #define FRAME_TRACK        0x2591 /* ░ */
 #define FRAME_THUMB        0x25A0 /* ■ */
 
+#define List_add(list, id, name) BaseList_add((BaseList*)(list), (id), (name))
+#define List_listen(list)        BaseList_listen((BaseList*)(list))
+#define List_free(list)          BaseList_free((BaseList*)(list));
+
 // =============================================================================
 // @@@ + List_create
 // =============================================================================
@@ -59,13 +59,15 @@ List List_create()
 		.width           = LIST_WIDTH,
 		.height          = 12,
 		.pos             = { 4, 4 },
-		.add             = BaseList_add,
 		.attr            = 0x07,
 		.selected_attr   = 0x70,
 		.frame_attr      = 0x07,
 		.title_attr      = 0x0A,
 		.thumb_index_pos = -1,
 	};
+
+	if (list.height < 3)
+		list.height = 3;
 
 	list.base.width         = list.width - 2;
 	list.base.height        = list.height - 2;
@@ -76,24 +78,6 @@ List List_create()
 	list.base.onscroll      = List_update_scrollbar;
 	
 	return list;
-}
-
-// =============================================================================
-// @@@ + List_free
-// =============================================================================
-void List_free(List *list)
-{
-	if (list)
-		BaseList_free(&list->base);
-}
-
-// =============================================================================
-// @@@ + List_add
-// =============================================================================
-void* List_add(List *list, int id, WCHAR *name)
-{
-	// wprintf(L"List_add. Item: id = %3d, name = %s\n", id, name);
-	return BaseList_add(&list->base, id, name);
 }
 
 // =============================================================================
@@ -123,9 +107,9 @@ static void List_render_line(List *list, int line_index)
 // =============================================================================
 // @@@ + List_render_title
 // =============================================================================
-void List_render_title(List *list)
+static void List_render_title(List *list)
 {
-	BaseList *base = &list->base;
+	BaseList *base = (BaseList*)list;
 
 	size_t len = wcslen(list->title) + 2;
 	
@@ -223,13 +207,4 @@ void List_update_scrollbar(void *target, int thumb_index_pos)
 		list->thumb_index_pos = thumb_index_pos;
 	}
 }
-
-// =============================================================================
-// @@@ + List_listen
-// =============================================================================
-uint8_t List_listen(List *list)
-{
-	return BaseList_listen(&list->base);
-}
-
 #endif
