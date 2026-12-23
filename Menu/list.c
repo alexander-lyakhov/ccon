@@ -55,39 +55,39 @@ int main()
 		{31, L"Вектор"},
 	};
 
-	List list = List_create();
-	list.base.console = &console;
+	List *list = List_create_ref();
+	list->base.console = &console;
 
 	// BaseList base = BaseList_create();
 	// base.console = &console;
 
 	for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
 	{
-		List_add(&list, items[i].id, items[i].name);
+		List_add(list, items[i].id, items[i].name);
 		// BaseList_add(&base, items[i].id, items[i].name);
 	}
 
 	// List_add(&list, &(ListItem){16, "Unreal Tournament 2004"});
 
-	// List_set_attr(&list, 0x07);
-	// List_set_selected_attr(&list, 0x3F);
-	// List_set_frame_attr(&list, 0x0B);
-	// List_set_width(&list, 2);
-	// List_set_height(&list, 22);
-	// List_set_title(&list, L"Numbers");
-	// List_set_title_attr(&list, 0xA0);
-	// List_set_pos(&list, 10, 10);
+	// List_set_attr(list, 0x07);
+	// List_set_selected_attr(list, 0x3F);
+	// List_set_frame_attr(list, 0x0B);
+	// List_set_width(list, 2);
+	// List_set_height(list, 22);
+	// List_set_title(list, L"Numbers");
+	// List_set_title_attr(list, 0xA0);
+	// List_set_pos(list, 10, 10);
 
 	// BaseList_set_pos(&base, 48, 0);
 
-	List_set_pos(&list, 1, 1);
-	List_render(&list);
+	List_set_pos(list, 1, 1);
+	List_render(list);
 	// BaseList_render(&base);
 
-	List_listen(&list);
+	List_listen(list);
 	// BaseList_listen(&base);
 
-	List_free(&list);
+	List_free(list);
 	// BaseList_free(&base);
 
 	Console_mem_free(&console);

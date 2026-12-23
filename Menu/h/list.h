@@ -18,16 +18,17 @@ typedef struct List {
 
 // public API
 //----------------------------------------------------------------------------------
-List    List_create          ();
-void    List_set_width       (List *list, uint16_t width);
-void    List_set_height      (List *list, uint16_t height);
-void    List_set_pos         (List *list, short x, short y);
-void    List_render          (List *list);
-void    List_update_scrollbar(void *target, int thumb_index_pos);
+List* List_create_ref      ();
+List  List_create          ();
+void  List_set_width       (List *list, uint16_t width);
+void  List_set_height      (List *list, uint16_t height);
+void  List_set_pos         (List *list, short x, short y);
+void  List_render          (List *list);
+void  List_update_scrollbar(void *target, int thumb_index_pos);
 
+#define List_free(__list)                      BaseList_free((BaseList*)(__list))
 #define List_add(__list, __id, __name)         BaseList_add((BaseList*)(__list), (__id), (__name))
 #define List_listen(__list)                    BaseList_listen((BaseList*)(__list))
-#define List_free(__list)                      BaseList_free((BaseList*)(__list))
 #define List_set_attr(__list, __attr)          BaseList_set_attr((BaseList*)(__list), __attr)
 #define List_set_selected_attr(__list, __attr) BaseList_set_selected_attr((BaseList*)(__list), __attr)
 
@@ -52,38 +53,41 @@ void    List_update_scrollbar(void *target, int thumb_index_pos);
 #define FRAME_THUMB        0x25A0 /* ■ */
 
 // =============================================================================
-// @@@ + List_create
+// @@@ + List_create_ref
 // =============================================================================
-List List_create()
+List* List_create_ref()
 {
 	BaseList base = BaseList_create();
 
-	List list = {
-		.base            = base,
-		// .title           = L"Очень длинный заголовокб который не должен поместиться",
-		.title           = L"Menu",
-		// .title = L"",
-		.width           = 32,
-		.height          = 12,
-		.pos             = { 0, 0 },
-		.frame_attr      = 0x07,
-		.title_attr      = 0x0A,
-		.thumb_index_pos = -1,
-	};
+	static List list = { 0 };
 
-	/*if (list.height < 3)
-		list.height = 3;*/
+	list.base            = base;
+	// list.title           = L"Очень длинный заголовокб который не должен поместиться";
+	list.title           = L"Menu";
+	// list.title = L"";
+	list.width           = 32;
+	list.height          = 12;
+	list.pos             = (COORD){ 0, 0 };
+	list.frame_attr      = 0x07;
+	list.title_attr      = 0x0A;
+	list.thumb_index_pos = -1;
 
-	// list.base.width    = list.width - 2;
-	// list.base.height   = list.height - 2;
 	list.base.pos.X    = list.pos.X + 1;
 	list.base.pos.Y    = list.pos.Y + 1;
 	list.base.onscroll = List_update_scrollbar;
 
 	List_set_width(&list, list.width);
 	List_set_height(&list, list.height);
-	
-	return list;
+
+	return &list;
+}
+
+// =============================================================================
+// @@@ + List_create
+// =============================================================================
+List List_create()
+{
+	return *List_create_ref();
 }
 
 // =============================================================================

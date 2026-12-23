@@ -29,15 +29,16 @@ typedef struct BaseList {
 
 // public API
 //----------------------------------------------------------------------------------
-BaseList BaseList_create    ();
-void     BaseList_free      (BaseList *list);
-void*    BaseList_add       (BaseList *list, int id, WCHAR *name);
-void     BaseList_render    (BaseList *list);
-void     BaseList_scroll    (BaseList *list, int offset_index);
-void     BaseList_select    (BaseList *list, uint16_t attr, int selected_index);
-void     BaseList_move_next (BaseList *list);
-void     BaseList_move_prev (BaseList *list);
-uint8_t  BaseList_listen    (BaseList *list);
+BaseList* BaseList_create_ref();
+BaseList  BaseList_create    ();
+void      BaseList_free      (BaseList *list);
+void*     BaseList_add       (BaseList *list, int id, WCHAR *name);
+void      BaseList_render    (BaseList *list);
+void      BaseList_scroll    (BaseList *list, int offset_index);
+void      BaseList_select    (BaseList *list, uint16_t attr, int selected_index);
+void      BaseList_move_next (BaseList *list);
+void      BaseList_move_prev (BaseList *list);
+uint8_t   BaseList_listen    (BaseList *list);
 
 #define BaseList_set_width(__list, __width)        (__list)->width = (__width) < 4 ? 4 : __width
 #define BaseList_set_height(__list, __height)      (__list)->height = (__height) < 2 ? 2 : __height
@@ -58,26 +59,34 @@ uint8_t  BaseList_listen    (BaseList *list);
 #define LINE_BUFF_SIZE 256
 
 // =============================================================================
+// @@@ + BaseList_create_ref
+// =============================================================================
+BaseList* BaseList_create_ref()
+{
+	static BaseList list = { 0 };
+
+	list.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY);
+	list.line_buff      = malloc(LINE_BUFF_SIZE * sizeof(WCHAR));
+	list.size           = 0;
+	list.capacity       = LIST_DEFAULT_CAPACITY;
+	list.width          = 32;
+	list.height         = 12;
+	list.attr           = 0x07;
+	list.selected_attr  = 0x70;
+	list.selected_index = 0;
+	list.cursor_index   = 0;
+	list.pos            = (COORD){ 0, 0 };
+	list.onscroll       = NULL;
+
+	return &list;
+}
+
+// =============================================================================
 // @@@ + BaseList_create
 // =============================================================================
 BaseList BaseList_create()
 {
-	BaseList list = {
-		.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY),
-		.line_buff      = malloc(LINE_BUFF_SIZE * sizeof(WCHAR)),
-		.size           = 0,
-		.capacity       = LIST_DEFAULT_CAPACITY,
-		.width          = 32,
-		.height         = 12,
-		.attr           = 0x07,
-		.selected_attr  = 0x70,
-		.selected_index = 0,
-		.cursor_index   = 0,
-		.pos            = { 0, 0 },
-		.onscroll       = NULL,
-	};
-
-	return list;
+	return *BaseList_create_ref();
 }
 
 // =============================================================================
