@@ -55,10 +55,10 @@ int main()
 		{31, L"Вектор"},
 	};
 
-	List *list = List_create_ref();
-	list->base.console = &console;
+	List *list = List_create_ref(&console);
+	// list->base.console = &console;
 
-	// BaseList base = BaseList_create();
+	// BaseList base = BaseList_create(&console);
 	// base.console = &console;
 
 	for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
@@ -78,7 +78,7 @@ int main()
 	// List_set_title_attr(list, 0xA0);
 	// List_set_pos(list, 10, 10);
 
-	// BaseList_set_pos(&base, 48, 0);
+	// BaseList_set_pos(&base, 48, 1);
 
 	List_set_pos(list, 1, 1);
 	List_render(list);

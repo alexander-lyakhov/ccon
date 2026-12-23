@@ -18,8 +18,8 @@ typedef struct List {
 
 // public API
 //----------------------------------------------------------------------------------
-List* List_create_ref      ();
-List  List_create          ();
+List* List_create_ref      (Console *console);
+List  List_create          (Console *console);
 void  List_set_width       (List *list, uint16_t width);
 void  List_set_height      (List *list, uint16_t height);
 void  List_set_pos         (List *list, short x, short y);
@@ -55,9 +55,9 @@ void  List_update_scrollbar(void *target, int thumb_index_pos);
 // =============================================================================
 // @@@ + List_create_ref
 // =============================================================================
-List* List_create_ref()
+List* List_create_ref(Console *console)
 {
-	BaseList base = BaseList_create();
+	BaseList base = BaseList_create(console);
 
 	static List list = { 0 };
 
@@ -85,9 +85,9 @@ List* List_create_ref()
 // =============================================================================
 // @@@ + List_create
 // =============================================================================
-List List_create()
+List List_create(Console *console)
 {
-	return *List_create_ref();
+	return *List_create_ref(console);
 }
 
 // =============================================================================

@@ -29,8 +29,8 @@ typedef struct BaseList {
 
 // public API
 //----------------------------------------------------------------------------------
-BaseList* BaseList_create_ref();
-BaseList  BaseList_create    ();
+BaseList* BaseList_create_ref(Console *console);
+BaseList  BaseList_create    (Console *console);
 void      BaseList_free      (BaseList *list);
 void*     BaseList_add       (BaseList *list, int id, WCHAR *name);
 void      BaseList_render    (BaseList *list);
@@ -61,10 +61,11 @@ uint8_t   BaseList_listen    (BaseList *list);
 // =============================================================================
 // @@@ + BaseList_create_ref
 // =============================================================================
-BaseList* BaseList_create_ref()
+BaseList* BaseList_create_ref(Console *console)
 {
 	static BaseList list = { 0 };
-
+	
+	list.console        = console;
 	list.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY);
 	list.line_buff      = malloc(LINE_BUFF_SIZE * sizeof(WCHAR));
 	list.size           = 0;
@@ -84,9 +85,9 @@ BaseList* BaseList_create_ref()
 // =============================================================================
 // @@@ + BaseList_create
 // =============================================================================
-BaseList BaseList_create()
+BaseList BaseList_create(Console *console)
 {
-	return *BaseList_create_ref();
+	return *BaseList_create_ref(console);
 }
 
 // =============================================================================
