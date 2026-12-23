@@ -31,13 +31,19 @@ typedef struct BaseList {
 //----------------------------------------------------------------------------------
 BaseList BaseList_create    ();
 void     BaseList_free      (BaseList *list);
-void*    BaseList_add       (void *list, int id, WCHAR *name);
+void*    BaseList_add       (BaseList *list, int id, WCHAR *name);
 void     BaseList_render    (BaseList *list);
 void     BaseList_scroll    (BaseList *list, int offset_index);
 void     BaseList_select    (BaseList *list, uint16_t attr, int selected_index);
 void     BaseList_move_next (BaseList *list);
 void     BaseList_move_prev (BaseList *list);
 uint8_t  BaseList_listen    (BaseList *list);
+
+#define BaseList_set_width(__list, __width)        (__list)->width = (__width) < 4 ? 4 : __width
+#define BaseList_set_height(__list, __height)      (__list)->height = (__height) < 2 ? 2 : __height
+#define BaseList_set_attr(__list, __attr)          (__list)->attr = (__attr)
+#define BaseList_set_selected_attr(__list, __attr) (__list)->selected_attr = (__attr)
+#define BaseList_set_pos(__list, __x, __y)         (__list)->pos = (COORD){(__x), (__y)}
 //----------------------------------------------------------------------------------
 // End of public API
 
@@ -50,9 +56,6 @@ uint8_t  BaseList_listen    (BaseList *list);
 
 #define LIST_DEFAULT_CAPACITY 16
 #define LINE_BUFF_SIZE 256
-
-#define BaseList_set_attr(__list, __attr)          (__list)->attr = (__attr)
-#define BaseList_set_selected_attr(__list, __attr) (__list)->selected_attr = (__attr)
 
 // =============================================================================
 // @@@ + BaseList_create
@@ -70,7 +73,7 @@ BaseList BaseList_create()
 		.selected_attr  = 0x70,
 		.selected_index = 0,
 		.cursor_index   = 0,
-		.pos            = { 4, 4 },
+		.pos            = { 0, 0 },
 		.onscroll       = NULL,
 	};
 
@@ -95,10 +98,8 @@ void BaseList_free(BaseList *list)
 // =============================================================================
 // @@@ + BaseList_add
 // =============================================================================
-void* BaseList_add(void *l, int id, WCHAR *name)
+void* BaseList_add(BaseList *list, int id, WCHAR *name)
 {
-	BaseList *list = l;
-
 	if (list->size == list->capacity)
 	{
 		list->capacity = list->capacity

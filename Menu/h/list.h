@@ -6,21 +6,34 @@
 
 typedef struct List {
 	BaseList base;
-	WCHAR *title;
+	WCHAR   *title;
 	uint16_t width;
 	uint16_t height;
 	uint16_t frame_attr;
 	uint16_t title_attr;
 	short    thumb_index_pos;
-	COORD pos;
+	COORD    pos;
 
 } List;
 
 // public API
 //----------------------------------------------------------------------------------
 List    List_create          ();
+void    List_set_width       (List *list, uint16_t width);
+void    List_set_height      (List *list, uint16_t height);
+void    List_set_pos         (List *list, short x, short y);
 void    List_render          (List *list);
 void    List_update_scrollbar(void *target, int thumb_index_pos);
+
+#define List_add(__list, __id, __name)         BaseList_add((BaseList*)(__list), (__id), (__name))
+#define List_listen(__list)                    BaseList_listen((BaseList*)(__list))
+#define List_free(__list)                      BaseList_free((BaseList*)(__list))
+#define List_set_attr(__list, __attr)          BaseList_set_attr((BaseList*)(__list), __attr)
+#define List_set_selected_attr(__list, __attr) BaseList_set_selected_attr((BaseList*)(__list), __attr)
+
+#define List_set_frame_attr(__list, __attr)    (__list)->frame_attr = (__attr)
+#define List_set_title_attr(__list, __attr)    (__list)->title_attr = (__attr)
+#define List_set_title(__list, __title)        (__list)->title = (__title)
 //----------------------------------------------------------------------------------
 // End of public API
 
@@ -38,12 +51,6 @@ void    List_update_scrollbar(void *target, int thumb_index_pos);
 #define FRAME_TRACK        0x2591 /* ░ */
 #define FRAME_THUMB        0x25A0 /* ■ */
 
-#define List_add(list, id, name)           BaseList_add((BaseList*)(list), (id), (name))
-#define List_listen(list)                  BaseList_listen((BaseList*)(list))
-#define List_free(list)                    BaseList_free((BaseList*)(list))
-#define List_set_attr(list, attr)          BaseList_set_attr((BaseList*)(list), attr)
-#define List_set_selected_attr(list, attr) BaseList_set_selected_attr((BaseList*)(list), attr)
-
 // =============================================================================
 // @@@ + List_create
 // =============================================================================
@@ -54,26 +61,56 @@ List List_create()
 	List list = {
 		.base            = base,
 		// .title           = L"Очень длинный заголовокб который не должен поместиться",
-		// .title           = L"Menu",
+		.title           = L"Menu",
 		// .title = L"",
 		.width           = 32,
 		.height          = 12,
-		.pos             = { 4, 4 },
+		.pos             = { 0, 0 },
 		.frame_attr      = 0x07,
 		.title_attr      = 0x0A,
 		.thumb_index_pos = -1,
 	};
 
-	if (list.height < 3)
-		list.height = 3;
+	/*if (list.height < 3)
+		list.height = 3;*/
 
-	list.base.width    = list.width - 2;
-	list.base.height   = list.height - 2;
+	// list.base.width    = list.width - 2;
+	// list.base.height   = list.height - 2;
 	list.base.pos.X    = list.pos.X + 1;
 	list.base.pos.Y    = list.pos.Y + 1;
 	list.base.onscroll = List_update_scrollbar;
+
+	List_set_width(&list, list.width);
+	List_set_height(&list, list.height);
 	
 	return list;
+}
+
+// =============================================================================
+// @@@ + List_set_width
+// =============================================================================
+void List_set_width(List *list, uint16_t width)
+{
+	list->width = width < 8 ? 8 : width;
+	list->base.width = list->width - 2;
+}
+
+// =============================================================================
+// @@@ + List_set_height
+// =============================================================================
+void List_set_height(List *list, uint16_t height)
+{
+	list->height = height < 3 ? 3 : height;
+	list->base.height = list->height - 2;
+}
+
+// =============================================================================
+// @@@ + List_set_pos
+// =============================================================================
+void List_set_pos(List *list, short x, short y)
+{
+	list->pos = (COORD){ x, y };
+	list->base.pos = (COORD){ x + 1, y + 1 };
 }
 
 // =============================================================================
