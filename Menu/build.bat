@@ -1,0 +1,1 @@
+gcc -fexec-charset=cp1251 list.c -Os -s -o list.exe && if %ERRORLEVEL% EQU 0 list.exe

@@ -14,55 +14,57 @@
 
 void render_item(BaseList *list, ListItem *item)
 {
-	RENDER_ITEM(list, L" %-*.*ls %3d ",
+	RENDER_ITEM(list, " %-*.*s %3d ",
 		list->width - 6,
 		list->width - 6,
-		(WCHAR*)item->name,
+		item->name,
 		item->id
 	);
 }
 
 int main()
 {
+	// SetConsoleOutputCP(CP_UTF8);
+	SetConsoleOutputCP(1251);
 	system("cls");
 
 	Console console = Console_create();
+	Console_set_cursor(&console, 0);
 	// Console_mem_fill(&console, " ", 0x07);
 	// Console_render(&console);
-	Console_set_cursor(&console, 0);
 
 	ListItem items[] = {
-		{1, L"Far Cry"},
-		{2, L"Firewatch"},
-		{3, L"Grand Theft Auto - San Andreas"},
-		{4, L"minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
-		{5, L"Mirrors Edge"},
-		{6, L"Mirrors Edge - Catalyst"},
-		{7, L"over the hill"},
-		{8, L"Portal 2"},
-		{9, L"Quake Enhanced"},
-		{10, L"Shadow Tactics - Blades of the Shogun"},
-		{11, L"Shadow Tactics Blades of the Shogun - Aiko's Choice"},
-		{12, L"Stray"},
-		{13, L"Submerged"},
-		{14, L"The Witness"},
-		{15, L"Vector"},
-		{16, L"Far Cry"},
-		{17, L"Firewatch"},
-		{18, L"Grand Theft Auto - San Andreas"},
-		{19, L"minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
-		{20, L"Mirrors Edge"},
-		{21, L"Mirrors Edge - Catalyst"},
-		{22, L"over the hill"},
-		{23, L"Portal 2"},
-		{24, L"Quake Enhanced"},
-		{25, L"Shadow Tactics - Blades of the Shogun"},
-		{26, L"Shadow Tactics Blades of the Shogun - Aiko's Choice"},
-		{27, L"Stray"},
-		{28, L"Submerged"},
-		{29, L"The Witness"},
-		{30, L"Vector"},
-		{31, L"Вектор"},
+		{1, "Far Cry"},
+		{2, "Firewatch"},
+		{3, "Grand Theft Auto - San Andreas"},
+		{4, "minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
+		{5, "Mirrors Edge"},
+		{6, "Mirrors Edge - Catalyst"},
+		{7, "over the hill"},
+		{8, "Portal 2"},
+		{9, "Quake Enhanced"},
+		{10, "Shadow Tactics - Blades of the Shogun"},
+		{11, "Shadow Tactics Blades of the Shogun - Aiko's Choice"},
+		{12, "Stray"},
+		{13, "Submerged"},
+		{14, "The Witness"},
+		{15, "Vector"},
+		{16, "Far Cry"},
+		{17, "Firewatch"},
+		{18, "Grand Theft Auto - San Andreas"},
+		{19, "minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
+		{20, "Mirrors Edge"},
+		{21, "Mirrors Edge - Catalyst"},
+		{22, "over the hill"},
+		{23, "Portal 2"},
+		{24, "Quake Enhanced"},
+		{25, "Shadow Tactics - Blades of the Shogun"},
+		{26, "Shadow Tactics Blades of the Shogun - Aiko's Choice"},
+		{27, "Stray"},
+		{28, "Submerged"},
+		{29, "The Witness"},
+		{30, "Vector"},
+		{31, "Вектор"},
 	};
 
 	List *list = List_create_ref(&console);
@@ -92,7 +94,7 @@ int main()
 	// BaseList_set_pos(&base, 48, 1);
 
 	List_set_pos(list, 1, 1);
-	// List_set_render_item(list, render_item);
+	List_set_render_item(list, render_item);
 	List_render(list);
 	// BaseList_render(&base);
 

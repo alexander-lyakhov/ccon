@@ -7,6 +7,7 @@
 typedef struct List {
 	BaseList base; // !!! IMPORTANT !!! base should be an object, not pointer to the onject.
 	WCHAR   *title;
+	WCHAR   *line_buff;
 	uint16_t width;
 	uint16_t height;
 	uint16_t frame_attr;
@@ -64,11 +65,13 @@ List* List_create_ref(Console *console)
 	BaseList base = BaseList_create(console);
 
 	static List list = { 0 };
+	static WCHAR line_buff[LINE_BUFF_SIZE];
 
 	list.base            = base;
 	// list.title           = L"Очень длинный заголовокб который не должен поместиться";
 	list.title           = L"Menu";
 	// list.title = L"";
+	list.line_buff       = line_buff;
 	list.width           = 32;
 	list.height          = 12;
 	list.pos             = (COORD){ 0, 0 };
@@ -136,7 +139,7 @@ static void List_render_line(List *list, int line_index)
 
 	WriteConsoleOutputCharacterW(
 		base->console->handle,
-		base->line_buff,
+		list->line_buff,
 		list->width,
 		(COORD){list->pos.X, list->pos.Y + line_index},
 		&base->console->written
@@ -163,11 +166,11 @@ static void List_render_title(List *list)
 	if (len > base->width)
 		len = base->width;
 
-	swprintf(base->line_buff + 1, len, L" %-*.*ls ", len, len, list->title);
+	swprintf(list->line_buff + 1, len, L" %-*.*ls ", len, len, list->title);
 
 	WriteConsoleOutputCharacterW(
 		base->console->handle,
-		base->line_buff + 1,
+		list->line_buff + 1,
 		len,
 		(COORD){list->pos.X + 1, list->pos.Y},
 		&base->console->written
@@ -200,26 +203,26 @@ void List_render(List *list)
 		list->height = base->height + 2;
 	}
 
-	wmemset(base->line_buff, FRAME_HLINE, list->width);
-	base->line_buff[0]               = FRAME_TOP_LEFT;
-	base->line_buff[list->width - 1] = FRAME_TOP_RIGHT;
+	wmemset(list->line_buff, FRAME_HLINE, list->width);
+	list->line_buff[0]               = FRAME_TOP_LEFT;
+	list->line_buff[list->width - 1] = FRAME_TOP_RIGHT;
 	List_render_line(list, 0);
 
 	if (list->title && *list->title)
 		List_render_title(list);
 
-	wmemset(base->line_buff, FRAME_HLINE, list->width);	
-	base->line_buff[0]               = FRAME_BOTTOM_LEFT;
-	base->line_buff[list->width - 1] = FRAME_BOTTOM_RIGHT;
+	wmemset(list->line_buff, FRAME_HLINE, list->width);	
+	list->line_buff[0]               = FRAME_BOTTOM_LEFT;
+	list->line_buff[list->width - 1] = FRAME_BOTTOM_RIGHT;
 	List_render_line(list, list->height - 1);
 
 	uint8_t overflow = base->height != base->size;
 
 	for (uint16_t i = 0; i < base->height; i++)
 	{
-		wmemset(base->line_buff, L' ', list->width);
-		base->line_buff[0]               = FRAME_VLINE;
-		base->line_buff[list->width - 1] = overflow ? FRAME_TRACK : FRAME_VLINE;
+		wmemset(list->line_buff, L' ', list->width);
+		list->line_buff[0]               = FRAME_VLINE;
+		list->line_buff[list->width - 1] = overflow ? FRAME_TRACK : FRAME_VLINE;
 		List_render_line(list, i + 1);
 	}
 

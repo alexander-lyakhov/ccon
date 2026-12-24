@@ -1,9 +1,20 @@
 #ifndef BaseList_H__
 #define BaseList_H__
 
+#include <wchar.h>
+
+/*
 #ifndef WCHAR
 #define WCHAR wchar_t
 #endif
+*/
+
+#ifndef TEXT_CHAR
+#define TEXT_CHAR char
+#endif
+
+#define LIST_DEFAULT_CAPACITY 16
+#define LINE_BUFF_SIZE 256
 
 typedef struct {
 	uint32_t id;
@@ -12,9 +23,9 @@ typedef struct {
 } ListItem;
 
 typedef struct BaseList {
-	Console *console;
-	ListItem *items;
-	WCHAR *line_buff;
+	Console   *console;
+	ListItem  *items;
+	TEXT_CHAR *line_buff;
 	uint16_t size;
 	uint16_t capacity;
 	uint16_t width;
@@ -50,6 +61,9 @@ uint8_t   BaseList_listen      (void *lst);
 #define BaseList_set_pos(__list, __x, __y)         (__list)->pos = (COORD){(__x), (__y)}
 #define BaseList_set_render_item(__list, __fn)     (__list)->render_item = (__fn)
 #define BaseList_is_empty(__list)                  (__list)->size == 0
+
+#define RENDER_ITEM_W(__list, __format, ...)       swprintf((__list)->line_buff, LINE_BUFF_SIZE, (__format), __VA_ARGS__)
+#define RENDER_ITEM(__list, __format, ...)          sprintf((__list)->line_buff, (__format), __VA_ARGS__)
 //----------------------------------------------------------------------------------
 // End of public API
 
@@ -60,13 +74,6 @@ uint8_t   BaseList_listen      (void *lst);
 // #define BaseList_IMPLEMENTATION
 #ifdef BASE_LIST_IMPLEMENTATION
 
-#include <wchar.h>
-
-#define LIST_DEFAULT_CAPACITY 16
-#define LINE_BUFF_SIZE 256
-
-#define RENDER_ITEM(__list, __format, ...) swprintf((__list)->line_buff, LINE_BUFF_SIZE, (__format), __VA_ARGS__)
-
 // =============================================================================
 // @@@ + BaseList_create_ref
 // =============================================================================
@@ -76,7 +83,7 @@ BaseList* BaseList_create_ref(Console *console)
 	
 	list.console        = console;
 	list.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY);
-	list.line_buff      = malloc(LINE_BUFF_SIZE * sizeof(WCHAR));
+	list.line_buff      = malloc(LINE_BUFF_SIZE * sizeof(TEXT_CHAR));
 	list.size           = 0;
 	list.capacity       = LIST_DEFAULT_CAPACITY;
 	list.width          = 32;
@@ -149,11 +156,19 @@ void* BaseList_add(void *lst, int id, void *name)
 // =============================================================================
 void BaseList_render_item(BaseList *list, ListItem *item)
 {
-	RENDER_ITEM(list, L" %2d: %-*.*ls ",
+	/*
+	RENDER_ITEM_W(list, L" %2d: %-*.*ls ",
 		item->id,
 		list->width - 7,
 		list->width - 7,
-		(WCHAR*)item->name
+		item->name
+	);
+	*/
+	RENDER_ITEM(list, " %2d: %-*.*s ",
+		item->id,
+		list->width - 7,
+		list->width - 7,
+		item->name
 	);
 	// 7 потому, что 1 пробел слева + 3 символа для числа + 1 символ ":" + 1 пробел после двоеточия + 1 пробел справа
 }
@@ -182,7 +197,7 @@ void BaseList_render(void *lst)
 		);*/
 		list->render_item(list, item);
 
-		WriteConsoleOutputCharacterW(
+		WriteConsoleOutputCharacter(
 			list->console->handle,
 			list->line_buff,
 			list->width,
@@ -219,7 +234,7 @@ void BaseList_scroll(void *lst, int offset_index)
 
 		list->render_item(list, item);
 
-		WriteConsoleOutputCharacterW(
+		WriteConsoleOutputCharacter(
 			list->console->handle,
 			list->line_buff,
 			list->width,
