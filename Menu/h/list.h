@@ -26,11 +26,11 @@ void  List_set_pos         (List *list, short x, short y);
 void  List_render          (List *list);
 void  List_update_scrollbar(void *target, int thumb_index_pos);
 
-#define List_free(__list)                      BaseList_free((BaseList*)(__list))
-#define List_add(__list, __id, __name)         BaseList_add((BaseList*)(__list), (__id), (__name))
-#define List_listen(__list)                    BaseList_listen((BaseList*)(__list))
-#define List_set_attr(__list, __attr)          BaseList_set_attr((BaseList*)(__list), __attr)
-#define List_set_selected_attr(__list, __attr) BaseList_set_selected_attr((BaseList*)(__list), __attr)
+#define List_free(__list)                      BaseList_free((__list))
+#define List_add(__list, __id, __name)         BaseList_add((__list), (__id), (__name))
+#define List_listen(__list)                    BaseList_listen((__list))
+#define List_set_attr(__list, __attr)          BaseList_set_attr((__list), __attr)
+#define List_set_selected_attr(__list, __attr) BaseList_set_selected_attr((__list), __attr)
 
 #define List_set_frame_attr(__list, __attr)    (__list)->frame_attr = (__attr)
 #define List_set_title_attr(__list, __attr)    (__list)->title_attr = (__attr)
