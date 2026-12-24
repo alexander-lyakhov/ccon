@@ -5,7 +5,7 @@
 #include "base-list.h"
 
 typedef struct List {
-	BaseList base;
+	BaseList base; // !!! IMPORTANT !!! base should be an object, not pointer to the onject.
 	WCHAR   *title;
 	uint16_t width;
 	uint16_t height;
@@ -99,8 +99,10 @@ List List_create(Console *console)
 // =============================================================================
 void List_set_width(List *list, uint16_t width)
 {
+	BaseList *base = (BaseList*)list;
+
 	list->width = width < 8 ? 8 : width;
-	list->base.width = list->width - 2;
+	base->width = list->width - 2;
 }
 
 // =============================================================================
@@ -108,12 +110,10 @@ void List_set_width(List *list, uint16_t width)
 // =============================================================================
 void List_set_height(List *list, uint16_t height)
 {
-	// printf("List_set_height. %d\n", height);
+	BaseList *base = (BaseList*)list;
 
 	list->height = height < 3 ? 3 : height;
-	list->base.height = list->height - 2;
-
-	// printf("List_set_height. %d\n", list->base.height);
+	base->height = list->height - 2;
 }
 
 // =============================================================================
@@ -121,8 +121,10 @@ void List_set_height(List *list, uint16_t height)
 // =============================================================================
 void List_set_pos(List *list, short x, short y)
 {
+	BaseList *base = (BaseList*)list;
+
 	list->pos = (COORD){ x, y };
-	list->base.pos = (COORD){ x + 1, y + 1 };
+	base->pos = (COORD){ x + 1, y + 1 };
 }
 
 // =============================================================================
@@ -197,9 +199,6 @@ void List_render(List *list)
 		base->height = base->size;
 		list->height = base->height + 2;
 	}
-
-	/*printf("base->height: %d, base->size: %d\n", list->base.height, list->base.size);
-	return;*/
 
 	wmemset(base->line_buff, FRAME_HLINE, list->width);
 	base->line_buff[0]               = FRAME_TOP_LEFT;

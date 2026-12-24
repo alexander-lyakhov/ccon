@@ -149,7 +149,7 @@ void* BaseList_add(void *lst, int id, void *name)
 // =============================================================================
 void BaseList_render_item(BaseList *list, ListItem *item)
 {
-	RENDER_ITEM(list, L" %3d: %-*.*ls ",
+	RENDER_ITEM(list, L" %2d: %-*.*ls ",
 		item->id,
 		list->width - 7,
 		list->width - 7,

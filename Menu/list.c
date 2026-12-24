@@ -15,8 +15,8 @@
 void render_item(BaseList *list, ListItem *item)
 {
 	RENDER_ITEM(list, L" %-*.*ls %3d ",
-		list->width - 7,
-		list->width - 7,
+		list->width - 6,
+		list->width - 6,
 		(WCHAR*)item->name,
 		item->id
 	);
