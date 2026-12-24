@@ -32,6 +32,7 @@ void  List_update_scrollbar(void *target, int thumb_index_pos);
 #define List_set_attr(__list, __attr)          BaseList_set_attr((__list), (__attr))
 #define List_set_selected_attr(__list, __attr) BaseList_set_selected_attr((__list), (__attr))
 #define List_set_render_item(__list, __fn)     BaseList_set_render_item((BaseList*)(__list), (__fn))
+#define List_is_empty(__list)                  BaseList_is_empty((BaseList*)__list)
 
 #define List_set_frame_attr(__list, __attr)    (__list)->frame_attr = (__attr)
 #define List_set_title_attr(__list, __attr)    (__list)->title_attr = (__attr)
@@ -107,8 +108,12 @@ void List_set_width(List *list, uint16_t width)
 // =============================================================================
 void List_set_height(List *list, uint16_t height)
 {
+	printf("List_set_height. %d\n", height);
+
 	list->height = height < 3 ? 3 : height;
 	list->base.height = list->height - 2;
+
+	printf("List_set_height. %d\n", list->base.height);
 }
 
 // =============================================================================
@@ -180,13 +185,21 @@ static void List_render_title(List *list)
 // =============================================================================
 void List_render(List *list)
 {
-	BaseList *base = &list->base;
+	BaseList *base = (BaseList*)list;
 
+	//
+	// Решаем сразу 2 проблемы:
+	// 1. Уменьшаем размер списка до количества items.
+	// 2. Если список пустой, то выставляем корректные значения высоты для базового списка и текущего.
+	//
 	if (base->height > base->size)
 	{
 		base->height = base->size;
 		list->height = base->height + 2;
 	}
+
+	printf("base->height: %d, base->size: %d\n", list->base.height, list->base.size);
+	return;
 
 	wmemset(base->line_buff, FRAME_HLINE, list->width);
 	base->line_buff[0]               = FRAME_TOP_LEFT;
@@ -211,7 +224,9 @@ void List_render(List *list)
 		List_render_line(list, i + 1);
 	}
 
-	BaseList_render(&list->base);
+	if (!List_is_empty(list))
+		BaseList_render(base);
+
 	List_update_scrollbar(list, 0);
 }
 

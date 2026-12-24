@@ -72,11 +72,11 @@ int main()
 	// BaseList base = BaseList_create(&console);
 	// base.console = &console;
 
-	for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
+	/*for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
 	{
 		List_add(list, items[i].id, items[i].name);
 		// BaseList_add(&base, items[i].id, items[i].name);
-	}
+	}*/
 
 	// List_add(&list, &(ListItem){16, "Unreal Tournament 2004"});
 

@@ -49,6 +49,7 @@ uint8_t   BaseList_listen      (void *lst);
 #define BaseList_set_selected_attr(__list, __attr) (__list)->selected_attr = (__attr)
 #define BaseList_set_pos(__list, __x, __y)         (__list)->pos = (COORD){(__x), (__y)}
 #define BaseList_set_render_item(__list, __fn)     (__list)->render_item = (__fn)
+#define BaseList_is_empty(__list)                  (__list)->size == 0
 //----------------------------------------------------------------------------------
 // End of public API
 
