@@ -12,6 +12,16 @@
 #define LIST_IMPLEMENTATION
 #include "h/list.h"
 
+void render_item(BaseList *list, ListItem *item)
+{
+	RENDER_ITEM(L" %-*.*ls %3d ",
+		list->width - 7,
+		list->width - 7,
+		(WCHAR*)item->name,
+		item->id
+	);
+}
+
 int main()
 {
 	system("cls");
@@ -56,6 +66,7 @@ int main()
 	};
 
 	List *list = List_create_ref(&console);
+	// list->base.render_item = render_item;
 	// list->base.console = &console;
 
 	// BaseList base = BaseList_create(&console);
@@ -72,7 +83,7 @@ int main()
 	// List_set_attr(list, 0x07);
 	// List_set_selected_attr(list, 0x3F);
 	// List_set_frame_attr(list, 0x0B);
-	// List_set_width(list, 2);
+	// List_set_width(list, 32);
 	// List_set_height(list, 22);
 	// List_set_title(list, L"Numbers");
 	// List_set_title_attr(list, 0xA0);
@@ -81,6 +92,7 @@ int main()
 	// BaseList_set_pos(&base, 48, 1);
 
 	List_set_pos(list, 1, 1);
+	// List_set_render_item(list, render_item);
 	List_render(list);
 	// BaseList_render(&base);
 

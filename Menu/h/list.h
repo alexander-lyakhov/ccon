@@ -29,8 +29,9 @@ void  List_update_scrollbar(void *target, int thumb_index_pos);
 #define List_free(__list)                      BaseList_free((__list))
 #define List_add(__list, __id, __name)         BaseList_add((__list), (__id), (__name))
 #define List_listen(__list)                    BaseList_listen((__list))
-#define List_set_attr(__list, __attr)          BaseList_set_attr((__list), __attr)
-#define List_set_selected_attr(__list, __attr) BaseList_set_selected_attr((__list), __attr)
+#define List_set_attr(__list, __attr)          BaseList_set_attr((__list), (__attr))
+#define List_set_selected_attr(__list, __attr) BaseList_set_selected_attr((__list), (__attr))
+#define List_set_render_item(__list, __fn)     BaseList_set_render_item((BaseList*)(__list), (__fn))
 
 #define List_set_frame_attr(__list, __attr)    (__list)->frame_attr = (__attr)
 #define List_set_title_attr(__list, __attr)    (__list)->title_attr = (__attr)
@@ -38,7 +39,9 @@ void  List_update_scrollbar(void *target, int thumb_index_pos);
 //----------------------------------------------------------------------------------
 // End of public API
 
-#endif // End of LIST_H__
+#endif
+//----------------------------------------------------------------------------------
+// End of List_H__
 
 // #define LIST_IMPLEMENTATION
 #ifdef LIST_IMPLEMENTATION

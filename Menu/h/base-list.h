@@ -25,30 +25,36 @@ typedef struct BaseList {
 	uint16_t cursor_index;
 	COORD pos;
 	void (*onscroll)(void*, int);
+	void (*render_item)(struct BaseList *list, ListItem *item);
+
 } BaseList;
 
 // public API
 //----------------------------------------------------------------------------------
-BaseList* BaseList_create_ref(Console *console);
-BaseList  BaseList_create    (Console *console);
-void      BaseList_free      (void *lst);
-void*     BaseList_add       (void *lst, int id, void *name);
-void      BaseList_render    (void *lst);
-void      BaseList_scroll    (void *lst, int offset_index);
-void      BaseList_select    (void *lst, uint16_t attr, int selected_index);
-void      BaseList_move_next (void *lst);
-void      BaseList_move_prev (void *lst);
-uint8_t   BaseList_listen    (void *lst);
+BaseList* BaseList_create_ref  (Console *console);
+BaseList  BaseList_create      (Console *console);
+void      BaseList_free        (void *lst);
+void*     BaseList_add         (void *lst, int id, void *name);
+void      BaseList_render_item (BaseList *list, ListItem *item);
+void      BaseList_render      (void *lst);
+void      BaseList_scroll      (void *lst, int offset_index);
+void      BaseList_select      (void *lst, uint16_t attr, int selected_index);
+void      BaseList_move_next   (void *lst);
+void      BaseList_move_prev   (void *lst);
+uint8_t   BaseList_listen      (void *lst);
 
 #define BaseList_set_width(__list, __width)        (__list)->width = (__width) < 4 ? 4 : __width
 #define BaseList_set_height(__list, __height)      (__list)->height = (__height) < 2 ? 2 : __height
 #define BaseList_set_attr(__list, __attr)          (__list)->attr = (__attr)
 #define BaseList_set_selected_attr(__list, __attr) (__list)->selected_attr = (__attr)
 #define BaseList_set_pos(__list, __x, __y)         (__list)->pos = (COORD){(__x), (__y)}
+#define BaseList_set_render_item(__list, __fn)     (__list)->render_item = (__fn)
 //----------------------------------------------------------------------------------
 // End of public API
 
-#endif // End of BaseList_H__
+#endif
+//----------------------------------------------------------------------------------
+// End of BaseList_H__
 
 // #define BaseList_IMPLEMENTATION
 #ifdef BASE_LIST_IMPLEMENTATION
@@ -57,6 +63,8 @@ uint8_t   BaseList_listen    (void *lst);
 
 #define LIST_DEFAULT_CAPACITY 16
 #define LINE_BUFF_SIZE 256
+
+#define RENDER_ITEM(__format, ...) swprintf(list->line_buff, LINE_BUFF_SIZE, (__format), __VA_ARGS__)
 
 // =============================================================================
 // @@@ + BaseList_create_ref
@@ -78,6 +86,7 @@ BaseList* BaseList_create_ref(Console *console)
 	list.cursor_index   = 0;
 	list.pos            = (COORD){ 0, 0 };
 	list.onscroll       = NULL;
+	list.render_item    = BaseList_render_item;
 
 	return &list;
 }
@@ -135,13 +144,11 @@ void* BaseList_add(void *lst, int id, void *name)
 }
 
 // =============================================================================
-// @@@ + BaseList_set_line
+// @@@ + BaseList_render_item
 // =============================================================================
-static void BaseList_set_line(void *lst, ListItem *item)
+void BaseList_render_item(BaseList *list, ListItem *item)
 {
-	BaseList *list = lst;
-
-	swprintf(list->line_buff, list->width, L" %3d: %-*.*ls ",
+	RENDER_ITEM(L" %3d: %-*.*ls ",
 		item->id,
 		list->width - 7,
 		list->width - 7,
@@ -172,7 +179,7 @@ void BaseList_render(void *lst)
 				? list->width - 2
 				: strlen(item->name)
 		);*/
-		BaseList_set_line(list, item);
+		list->render_item(list, item);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,
@@ -209,7 +216,7 @@ void BaseList_scroll(void *lst, int offset_index)
 	{
 		ListItem *item = list->items + offset_index + i;
 
-		BaseList_set_line(list, item);
+		list->render_item(list, item);
 
 		WriteConsoleOutputCharacterW(
 			list->console->handle,
