@@ -7,7 +7,7 @@
 
 typedef struct {
 	uint32_t id;
-	WCHAR *name;
+	void *name;
 
 } ListItem;
 
@@ -32,7 +32,7 @@ typedef struct BaseList {
 BaseList* BaseList_create_ref(Console *console);
 BaseList  BaseList_create    (Console *console);
 void      BaseList_free      (void *lst);
-void*     BaseList_add       (void *lst, int id, WCHAR *name);
+void*     BaseList_add       (void *lst, int id, void *name);
 void      BaseList_render    (void *lst);
 void      BaseList_scroll    (void *lst, int offset_index);
 void      BaseList_select    (void *lst, uint16_t attr, int selected_index);
@@ -110,7 +110,7 @@ void BaseList_free(void *lst)
 // =============================================================================
 // @@@ + BaseList_add
 // =============================================================================
-void* BaseList_add(void *lst, int id, WCHAR *name)
+void* BaseList_add(void *lst, int id, void *name)
 {
 	BaseList *list = lst;
 
@@ -145,7 +145,7 @@ static void BaseList_set_line(void *lst, ListItem *item)
 		item->id,
 		list->width - 7,
 		list->width - 7,
-		item->name
+		(WCHAR*)item->name
 	);
 	// 7 потому, что 1 пробел слева + 3 символа для числа + 1 символ ":" + 1 пробел после двоеточия + 1 пробел справа
 }
