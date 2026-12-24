@@ -108,12 +108,12 @@ void List_set_width(List *list, uint16_t width)
 // =============================================================================
 void List_set_height(List *list, uint16_t height)
 {
-	printf("List_set_height. %d\n", height);
+	// printf("List_set_height. %d\n", height);
 
 	list->height = height < 3 ? 3 : height;
 	list->base.height = list->height - 2;
 
-	printf("List_set_height. %d\n", list->base.height);
+	// printf("List_set_height. %d\n", list->base.height);
 }
 
 // =============================================================================
@@ -198,8 +198,8 @@ void List_render(List *list)
 		list->height = base->height + 2;
 	}
 
-	printf("base->height: %d, base->size: %d\n", list->base.height, list->base.size);
-	return;
+	/*printf("base->height: %d, base->size: %d\n", list->base.height, list->base.size);
+	return;*/
 
 	wmemset(base->line_buff, FRAME_HLINE, list->width);
 	base->line_buff[0]               = FRAME_TOP_LEFT;
