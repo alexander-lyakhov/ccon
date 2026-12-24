@@ -14,7 +14,7 @@
 
 void render_item(BaseList *list, ListItem *item)
 {
-	RENDER_ITEM(L" %-*.*ls %3d ",
+	RENDER_ITEM(list, L" %-*.*ls %3d ",
 		list->width - 7,
 		list->width - 7,
 		(WCHAR*)item->name,

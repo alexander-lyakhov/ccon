@@ -64,7 +64,7 @@ uint8_t   BaseList_listen      (void *lst);
 #define LIST_DEFAULT_CAPACITY 16
 #define LINE_BUFF_SIZE 256
 
-#define RENDER_ITEM(__format, ...) swprintf(list->line_buff, LINE_BUFF_SIZE, (__format), __VA_ARGS__)
+#define RENDER_ITEM(__list, __format, ...) swprintf((__list)->line_buff, LINE_BUFF_SIZE, (__format), __VA_ARGS__)
 
 // =============================================================================
 // @@@ + BaseList_create_ref
@@ -148,7 +148,7 @@ void* BaseList_add(void *lst, int id, void *name)
 // =============================================================================
 void BaseList_render_item(BaseList *list, ListItem *item)
 {
-	RENDER_ITEM(L" %3d: %-*.*ls ",
+	RENDER_ITEM(list, L" %3d: %-*.*ls ",
 		item->id,
 		list->width - 7,
 		list->width - 7,
