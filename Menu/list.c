@@ -33,38 +33,38 @@ int main()
 	// Console_mem_fill(&console, " ", 0x07);
 	// Console_render(&console);
 
-	ListItem items[] = {
-		{1, "Far Cry"},
-		{2, "Firewatch"},
-		{3, "Grand Theft Auto - San Andreas"},
-		{4, "minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
-		{5, "Mirrors Edge"},
-		{6, "Mirrors Edge - Catalyst"},
-		{7, "over the hill"},
-		{8, "Portal 2"},
-		{9, "Quake Enhanced"},
-		{10, "Shadow Tactics - Blades of the Shogun"},
-		{11, "Shadow Tactics Blades of the Shogun - Aiko's Choice"},
-		{12, "Stray"},
-		{13, "Submerged"},
-		{14, "The Witness"},
-		{15, "Vector"},
-		{16, "Far Cry"},
-		{17, "Firewatch"},
-		{18, "Grand Theft Auto - San Andreas"},
-		{19, "minecraft-1.17.1.fabric.optifine.voxel.rei.wthit"},
-		{20, "Mirrors Edge"},
-		{21, "Mirrors Edge - Catalyst"},
-		{22, "over the hill"},
-		{23, "Portal 2"},
-		{24, "Quake Enhanced"},
-		{25, "Shadow Tactics - Blades of the Shogun"},
-		{26, "Shadow Tactics Blades of the Shogun - Aiko's Choice"},
-		{27, "Stray"},
-		{28, "Submerged"},
-		{29, "The Witness"},
-		{30, "Vector"},
-		{31, "Вектор"},
+	char *items[] = {
+		"Far Cry",
+		"Firewatch",
+		"Grand Theft Auto - San Andreas",
+		"minecraft-1.17.1.fabric.optifine.voxel.rei.wthit",
+		"Mirrors Edge",
+		"Mirrors Edge - Catalyst",
+		"over the hill",
+		"Portal 2",
+		"Quake Enhanced",
+		"Shadow Tactics - Blades of the Shogun",
+		"Shadow Tactics Blades of the Shogun - Aiko's Choice",
+		"Stray",
+		"Submerged",
+		"The Witness",
+		"Vector",
+		"Far Cry",
+		"Firewatch",
+		"Grand Theft Auto - San Andreas",
+		"minecraft-1.17.1.fabric.optifine.voxel.rei.wthit",
+		"Mirrors Edge",
+		"Mirrors Edge - Catalyst",
+		"over the hill",
+		"Portal 2",
+		"Quake Enhanced",
+		"Shadow Tactics - Blades of the Shogun",
+		"Shadow Tactics Blades of the Shogun - Aiko's Choice",
+		"Stray",
+		"Submerged",
+		"The Witness",
+		"Vector",
+		"Вектор",
 	};
 
 	List *list = List_create_ref(&console);
@@ -74,9 +74,9 @@ int main()
 	// BaseList base = BaseList_create(&console);
 	// base.console = &console;
 
-	for (int i = 0; i < sizeof(items) / sizeof(*items); i++)
+	for (uint32_t i = 0; i < sizeof(items) / sizeof(*items); i++)
 	{
-		List_add(list, items[i].id, items[i].name);
+		List_add(list, i, items[i]);
 		// BaseList_add(&base, items[i].id, items[i].name);
 	}
 
@@ -94,7 +94,7 @@ int main()
 	// BaseList_set_pos(&base, 48, 1);
 
 	List_set_pos(list, 1, 1);
-	List_set_render_item(list, render_item);
+	// List_set_render_item(list, render_item);
 	List_render(list);
 	// BaseList_render(&base);
 

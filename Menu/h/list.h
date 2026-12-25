@@ -65,6 +65,7 @@ List* List_create_ref(Console *console)
 	BaseList base = BaseList_create(console);
 
 	static List list = { 0 };
+
 	static WCHAR line_buff[LINE_BUFF_SIZE];
 
 	list.base            = base;

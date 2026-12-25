@@ -80,10 +80,12 @@ uint8_t   BaseList_listen      (void *lst);
 BaseList* BaseList_create_ref(Console *console)
 {
 	static BaseList list = { 0 };
+
+	static TEXT_CHAR line_buff[LINE_BUFF_SIZE];
 	
 	list.console        = console;
 	list.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY);
-	list.line_buff      = malloc(LINE_BUFF_SIZE * sizeof(TEXT_CHAR));
+	list.line_buff      = line_buff;
 	list.size           = 0;
 	list.capacity       = LIST_DEFAULT_CAPACITY;
 	list.width          = 32;
@@ -117,11 +119,7 @@ void BaseList_free(void *lst)
 	if (list->items)
 		free(list->items);
 
-	if (list->line_buff)
-		free(list->line_buff);
-
 	list->items = NULL;
-	list->line_buff = NULL;
 }
 
 // =============================================================================
