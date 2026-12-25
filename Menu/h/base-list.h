@@ -1,19 +1,5 @@
-/*******************************************************************************
-#####                   ########################################################
-#####    DECLARATION    ########################################################
-#####                   ########################################################
-*******************************************************************************/
-
 #ifndef BaseList_H__
 #define BaseList_H__
-
-#include <wchar.h>
-
-/*
-#ifndef WCHAR
-#define WCHAR wchar_t
-#endif
-*/
 
 #ifndef TEXT_CHAR
 	#define TEXT_CHAR char
@@ -83,6 +69,8 @@ const ListItem* BaseList_listen      (void *lst);
 
 // #define BASELIST_IMPLEMENTATION
 #ifdef BASE_LIST_IMPLEMENTATION
+
+#include "macros.h"
 
 // =============================================================================
 // @@@ + BaseList_create_ref
