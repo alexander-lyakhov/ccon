@@ -4,8 +4,6 @@
 #include <windows.h>
 #include <unistd.h>
 
-#include "h/macros.h"
-
 #define CONSOLE_IMPLEMENTATION
 #include "h/console.h"
 
@@ -17,7 +15,7 @@ void render_item(BaseList *list, ListItem *item)
 	RENDER_ITEM(list, " %-*.*s %3d ",
 		list->width - 6,
 		list->width - 6,
-		item->name,
+		(char*)item->name,
 		item->id
 	);
 }
@@ -98,7 +96,10 @@ int main()
 	List_render(list);
 	// BaseList_render(&base);
 
-	List_listen(list);
+	const ListItem *item = List_listen(list);
+
+	if (item)
+		printf("id = %d, name = %s", item->id, (char*)item->name);
 	// BaseList_listen(&base);
 
 	List_free(list);

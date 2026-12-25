@@ -42,17 +42,17 @@ typedef struct BaseList {
 
 // public API
 //----------------------------------------------------------------------------------
-BaseList* BaseList_create_ref  (Console *console);
-BaseList  BaseList_create      (Console *console);
-void      BaseList_free        (void *lst);
-void*     BaseList_add         (void *lst, int id, void *name);
-void      BaseList_render_item (BaseList *list, ListItem *item);
-void      BaseList_render      (void *lst);
-void      BaseList_scroll      (void *lst, int offset_index);
-void      BaseList_select      (void *lst, uint16_t attr, int selected_index);
-void      BaseList_move_next   (void *lst);
-void      BaseList_move_prev   (void *lst);
-uint8_t   BaseList_listen      (void *lst);
+      BaseList* BaseList_create_ref  (Console *console);
+      BaseList  BaseList_create      (Console *console);
+      void      BaseList_free        (void *lst);
+      void*     BaseList_add         (void *lst, int id, void *name);
+      void      BaseList_render_item (BaseList *list, ListItem *item);
+      void      BaseList_render      (void *lst);
+      void      BaseList_scroll      (void *lst, int offset_index);
+      void      BaseList_select      (void *lst, uint16_t attr, int selected_index);
+      void      BaseList_move_next   (void *lst);
+      void      BaseList_move_prev   (void *lst);
+const ListItem* BaseList_listen      (void *lst);
 
 #define BaseList_set_width(__list, __width)        (__list)->width = (__width) < 4 ? 4 : __width
 #define BaseList_set_height(__list, __height)      (__list)->height = (__height) < 2 ? 2 : __height
@@ -327,14 +327,18 @@ void BaseList_move_prev(void *lst)
 // =============================================================================
 // @@@ + BaseList_listen
 // =============================================================================
-uint8_t BaseList_listen(void *list)
+const ListItem* BaseList_listen(void *lst)
 {
+    BaseList *list = lst;
 	for(;;)
 	{
 		int key = _getch();
 
 		if (key == KEY_ESCAPE || ((key | 32) == 'q'))
-			return 0;
+			return NULL;
+
+		if (key == 13)
+			return &list->items[list->cursor_index];
 
 		if (key == 0 || key == 224)
 		{
@@ -347,7 +351,7 @@ uint8_t BaseList_listen(void *list)
 				BaseList_move_next(list);
 		}
 	}
-	return 1;
+	return NULL;
 }
 
 #endif
