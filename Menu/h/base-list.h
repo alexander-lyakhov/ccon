@@ -48,7 +48,7 @@ typedef struct BaseList {
       BaseList* BaseList_create_ref  (Console *console);
       BaseList  BaseList_create      (Console *console);
       void      BaseList_free        (void *lst);
-      void*     BaseList_add_item    (void *lst, void *item);
+      void*     BaseList_add_item    (void *lst, void *item, size_t item_size);
       void      BaseList_render_item (BaseList *list, void *item);
       void      BaseList_render      (void *lst);
       void      BaseList_scroll      (void *lst, int offset_index);
@@ -57,7 +57,7 @@ typedef struct BaseList {
       void      BaseList_move_prev   (void *lst);
 const void*     BaseList_listen      (void *lst);
 
-#define BaseList_add(__list, __item)               do { if ((__list)->item_size == 0) (__list)->item_size = sizeof(*(__item)); BaseList_add_item((__list), (__item)); } while(0)
+#define BaseList_add(__list, __item)               BaseList_add_item((__list), (__item), sizeof(*(__item)))
 #define BaseList_set_width(__list, __width)        (__list)->width = (__width) < 4 ? 4 : __width
 #define BaseList_set_height(__list, __height)      (__list)->height = (__height) < 2 ? 2 : __height
 #define BaseList_set_attr(__list, __attr)          (__list)->attr = (__attr)
@@ -136,11 +136,12 @@ void BaseList_free(void *lst)
 // =============================================================================
 // @@@ + BaseList_add_item
 // =============================================================================
-void* BaseList_add_item(void *lst, void *item)
+void* BaseList_add_item(void *lst, void *item, size_t item_size)
 {
 	BaseList *list = (BaseList*)lst;
 
-	// printf("BaseList_add_item. %d, %s, item_size: %d, size: %d\n", ((ListItem*)item)->id, ((ListItem*)item)->name, list->item_size, list->size);
+	if (list->item_size == 0)
+		list->item_size = item_size;
 
 	if (list->items == NULL)
 		list->items = malloc(list->item_size * LIST_DEFAULT_CAPACITY);
