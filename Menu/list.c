@@ -10,6 +10,12 @@
 #define CONSOLE_IMPLEMENTATION
 #include "h/console.h"
 
+typedef struct {
+	size_t id;
+	char *name;
+	char *type;
+} Record;
+
 void render_item(BaseList *list, void *_item)
 {
 	ListItem *item = _item;
@@ -19,6 +25,17 @@ void render_item(BaseList *list, void *_item)
 		list->width - 6,
 		(char*)item->name,
 		item->id
+	);
+}
+
+void render_record(BaseList *list, void *_item)
+{
+	Record *item = _item;
+
+	RENDER_ITEM(list, " %3zu %-*.*s %*.*s ",
+		item->id,
+		40, 40, (char*)item->name,
+		15, 15, (char*)item->type
 	);
 }
 
@@ -77,6 +94,7 @@ int main()
 	for (uint32_t i = 0; i < sizeof(items) / sizeof(*items); i++)
 	{
 		ListItem item = {i, items[i]};
+		// Record item = {i, items[i], i & 1 ? "Action" : "Strategy"};
 		List_add(list, &item);
 	}
 
@@ -87,7 +105,7 @@ int main()
 	// List_set_attr(list, 0x07);
 	// List_set_selected_attr(list, 0x3F);
 	// List_set_frame_attr(list, 0x0B);
-	// List_set_width(list, 32);
+	// List_set_width(list, 64);
 	// List_set_height(list, 22);
 	// List_set_title(list, L"Numbers");
 	// List_set_title_attr(list, 0xA0);
