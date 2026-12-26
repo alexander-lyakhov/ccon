@@ -30,7 +30,7 @@ void  List_render          (List *list);
 void  List_update_scrollbar(void *target, int thumb_index_pos);
 
 #define List_free(__list)                      BaseList_free((__list))
-#define List_add(__list, __id, __name)         BaseList_add((__list), (__id), (__name))
+#define List_add(__list, __item)               BaseList_add((__list), (__item))
 #define List_listen(__list)                    BaseList_listen((__list))
 #define List_set_attr(__list, __attr)          BaseList_set_attr((__list), (__attr))
 #define List_set_selected_attr(__list, __attr) BaseList_set_selected_attr((__list), (__attr))

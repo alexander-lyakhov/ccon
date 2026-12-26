@@ -74,9 +74,11 @@ int main()
 
 	for (uint32_t i = 0; i < sizeof(items) / sizeof(*items); i++)
 	{
-		List_add(list, i, items[i]);
-		// BaseList_add(&base, items[i].id, items[i].name);
+		ListItem item = {i, items[i]};
+		List_add(list, &item);
 	}
+
+	// return 0;
 
 	// List_add(&list, &(ListItem){16, "Unreal Tournament 2004"});
 
@@ -92,7 +94,7 @@ int main()
 	// BaseList_set_pos(&base, 48, 1);
 
 	List_set_pos(list, 1, 1);
-	// List_set_render_item(list, render_item);
+	List_set_render_item(list, render_item);
 	List_render(list);
 	// BaseList_render(&base);
 
