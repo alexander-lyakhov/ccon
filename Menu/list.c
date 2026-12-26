@@ -4,14 +4,16 @@
 #include <windows.h>
 #include <unistd.h>
 
-#define CONSOLE_IMPLEMENTATION
-#include "h/console.h"
-
 #define LIST_IMPLEMENTATION
 #include "h/list.h"
 
-void render_item(BaseList *list, ListItem *item)
+#define CONSOLE_IMPLEMENTATION
+#include "h/console.h"
+
+void render_item(BaseList *list, void *_item)
 {
+	ListItem *item = _item;
+
 	RENDER_ITEM(list, " %-*.*s %3d ",
 		list->width - 6,
 		list->width - 6,

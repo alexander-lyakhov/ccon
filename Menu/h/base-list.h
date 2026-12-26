@@ -1,6 +1,16 @@
 #ifndef BaseList_H__
 #define BaseList_H__
 
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <conio.h>
+#include <stddef.h>
+#include <windows.h>
+
+#include "console.h"
+
 #ifndef TEXT_CHAR
 	#define TEXT_CHAR char
 #endif
@@ -16,7 +26,7 @@ typedef struct {
 
 typedef struct BaseList {
 	Console   *console;
-	ListItem  *items;
+	void  *items;
 	TEXT_CHAR *line_buff;
 	uint16_t size;
 	uint16_t capacity;
@@ -26,9 +36,10 @@ typedef struct BaseList {
 	uint16_t selected_attr;
 	uint16_t selected_index;
 	uint16_t cursor_index;
+	uint16_t item_size;
 	COORD pos;
 	void (*onscroll)(void*, int);
-	void (*render_item)(struct BaseList *list, ListItem *item);
+	void (*render_item)(struct BaseList *list, void *item);
 
 } BaseList;
 
@@ -37,15 +48,16 @@ typedef struct BaseList {
       BaseList* BaseList_create_ref  (Console *console);
       BaseList  BaseList_create      (Console *console);
       void      BaseList_free        (void *lst);
-      void*     BaseList_add         (void *lst, ListItem *item);
-      void      BaseList_render_item (BaseList *list, ListItem *item);
+      void*     BaseList_add_item    (void *lst, void *item);
+      void      BaseList_render_item (BaseList *list, void *item);
       void      BaseList_render      (void *lst);
       void      BaseList_scroll      (void *lst, int offset_index);
-      void      BaseList_select      (void *lst, uint16_t attr, int selected_index);
+      void      BaseList_select      (void *lst, uint16_t attr, short selected_index);
       void      BaseList_move_next   (void *lst);
       void      BaseList_move_prev   (void *lst);
-const ListItem* BaseList_listen      (void *lst);
+const void*     BaseList_listen      (void *lst);
 
+#define BaseList_add(__list, __item)               do { if ((__list)->item_size == 0) (__list)->item_size = sizeof(*(__item)); BaseList_add_item((__list), (__item)); } while(0)
 #define BaseList_set_width(__list, __width)        (__list)->width = (__width) < 4 ? 4 : __width
 #define BaseList_set_height(__list, __height)      (__list)->height = (__height) < 2 ? 2 : __height
 #define BaseList_set_attr(__list, __attr)          (__list)->attr = (__attr)
@@ -67,7 +79,7 @@ const ListItem* BaseList_listen      (void *lst);
 #####                      #####################################################
 *******************************************************************************/
 
-// #define BASELIST_IMPLEMENTATION
+// #define BASE_LIST_IMPLEMENTATION
 #ifdef BASE_LIST_IMPLEMENTATION
 
 #include "macros.h"
@@ -82,10 +94,11 @@ BaseList* BaseList_create_ref(Console *console)
 	static TEXT_CHAR line_buff[LINE_BUFF_SIZE];
 	
 	list.console        = console;
-	list.items          = malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY);
+	list.items          = NULL; // malloc(sizeof(ListItem) * LIST_DEFAULT_CAPACITY);
 	list.line_buff      = line_buff;
 	list.size           = 0;
 	list.capacity       = LIST_DEFAULT_CAPACITY;
+	list.item_size      = 0;
 	list.width          = 32;
 	list.height         = 12;
 	list.attr           = 0x07;
@@ -112,7 +125,7 @@ BaseList BaseList_create(Console *console)
 // =============================================================================
 void BaseList_free(void *lst)
 {
-	BaseList *list = lst;
+	BaseList *list = (BaseList*)lst;
 
 	if (list->items)
 		free(list->items);
@@ -121,11 +134,16 @@ void BaseList_free(void *lst)
 }
 
 // =============================================================================
-// @@@ + BaseList_add
+// @@@ + BaseList_add_item
 // =============================================================================
-void* BaseList_add(void *lst, ListItem *item)
+void* BaseList_add_item(void *lst, void *item)
 {
-	BaseList *list = lst;
+	BaseList *list = (BaseList*)lst;
+
+	// printf("BaseList_add_item. %d, %s, item_size: %d, size: %d\n", ((ListItem*)item)->id, ((ListItem*)item)->name, list->item_size, list->size);
+
+	if (list->items == NULL)
+		list->items = malloc(list->item_size * LIST_DEFAULT_CAPACITY);
 
 	if (list->size == list->capacity)
 	{
@@ -135,14 +153,19 @@ void* BaseList_add(void *lst, ListItem *item)
 			
 		list->items = realloc(
 			list->items,
-			list->capacity * sizeof(ListItem)
+			list->capacity * list->item_size
 		);
 
 		if (!list->items)
 			return NULL;
 	}
 
-	list->items[list->size++] = *item;
+	// list->items[list->size++] = *(ListItem*)item;
+	memcpy(
+		(char*)list->items + list->item_size * list->size++,
+		item,
+		list->item_size
+	);
 	
 	return list->items;
 }
@@ -150,7 +173,7 @@ void* BaseList_add(void *lst, ListItem *item)
 // =============================================================================
 // @@@ + BaseList_render_item
 // =============================================================================
-void BaseList_render_item(BaseList *list, ListItem *item)
+void BaseList_render_item(BaseList *list, void *item)
 {
 	/*
 	RENDER_ITEM_W(list, L" %2d: %-*.*ls ",
@@ -176,14 +199,15 @@ void BaseList_render_item(BaseList *list, ListItem *item)
 // =============================================================================
 void BaseList_render(void *lst)
 {
-    BaseList *list = lst;
+    BaseList *list = (BaseList*)lst;
 
 	if (list->height > list->size)
 		list->height = list->size;
 
-	for (uint16_t i = 0; i < list->height; i++)
+	for (short i = 0; i < list->height; i++)
 	{
-		ListItem *item = list->items + i;
+		// ListItem *item = (ListItem*)list->items + i;
+		void *item = (char*)list->items + i * list->item_size;
 
 		// memset(list->line_buff, L' ', list->width);
 		/*memcpy(
@@ -199,7 +223,7 @@ void BaseList_render(void *lst)
 			list->console->handle,
 			list->line_buff,
 			list->width,
-			(COORD){list->pos.X, list->pos.Y + i},
+			(COORD){list->pos.X, (short)(list->pos.Y + i)},
 			&list->console->written
 		);
 
@@ -207,7 +231,7 @@ void BaseList_render(void *lst)
 			list->console->handle,
 			list->attr,
 			list->width,
-			(COORD){list->pos.X, list->pos.Y + i},
+			(COORD){list->pos.X, (short)(list->pos.Y + i)},
 			&list->console->written
 		);
 	}
@@ -224,11 +248,11 @@ void BaseList_render(void *lst)
 // =============================================================================
 void BaseList_scroll(void *lst, int offset_index)
 {
-	BaseList *list = lst;
+	BaseList *list = (BaseList*)lst;
 
-	for (uint16_t i = 0; i < list->height; i++)
+	for (short i = 0; i < list->height; i++)
 	{
-		ListItem *item = list->items + offset_index + i;
+		void *item = (char*)list->items + (offset_index + i) * list->item_size;
 
 		list->render_item(list, item);
 
@@ -236,7 +260,7 @@ void BaseList_scroll(void *lst, int offset_index)
 			list->console->handle,
 			list->line_buff,
 			list->width,
-			(COORD){list->pos.X, list->pos.Y + i},
+			(COORD){list->pos.X, (short)(list->pos.Y + i)},
 			&list->console->written
 		);
 	}
@@ -245,15 +269,15 @@ void BaseList_scroll(void *lst, int offset_index)
 // =============================================================================
 // @@@ + BaseList_select
 // =============================================================================
-void BaseList_select(void *lst, uint16_t attr, int selected_index)
+void BaseList_select(void *lst, uint16_t attr, short selected_index)
 {
-	BaseList *list = lst;
+	BaseList *list = (BaseList*)lst;
 		
 	FillConsoleOutputAttribute(
 		list->console->handle,
 		attr,
 		list->width,
-		(COORD){list->pos.X, list->pos.Y + selected_index},
+		(COORD){list->pos.X, (short)(list->pos.Y + selected_index)},
 		&list->console->written
 	);
 }
@@ -263,7 +287,7 @@ void BaseList_select(void *lst, uint16_t attr, int selected_index)
 // =============================================================================
 void BaseList_move_next(void *lst)
 {
-	BaseList *list = lst;
+	BaseList *list = (BaseList*)lst;
 
 	if (list->selected_index < list->height - 1)
 	{
@@ -295,7 +319,7 @@ void BaseList_move_next(void *lst)
 // =============================================================================
 void BaseList_move_prev(void *lst)
 {
-	BaseList *list = lst;
+	BaseList *list = (BaseList*)lst;
 
 	if (list->selected_index > 0)
 	{
@@ -327,9 +351,9 @@ void BaseList_move_prev(void *lst)
 // =============================================================================
 // @@@ + BaseList_listen
 // =============================================================================
-const ListItem* BaseList_listen(void *lst)
+const void* BaseList_listen(void *lst)
 {
-    BaseList *list = lst;
+    BaseList *list = (BaseList*)lst;
 
 	for(;;)
 	{
@@ -339,7 +363,7 @@ const ListItem* BaseList_listen(void *lst)
 			return NULL;
 
 		if (key == 13)
-			return &list->items[list->cursor_index];
+			return (char*)list->items + list->cursor_index * list->item_size; // char* used because type must be 1 byte length
 
 		if (key == 0 || key == 224)
 		{
