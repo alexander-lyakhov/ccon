@@ -43,10 +43,12 @@ typedef struct BaseList {
 
 } BaseList;
 
+typedef void (*RenderItem)(struct BaseList *list, void *item);
+
 // public API
 //----------------------------------------------------------------------------------
-      BaseList* BaseList_create_ref  (Console *console);
-      BaseList  BaseList_create      (Console *console);
+      BaseList* BaseList_create_ref  (Console *console, RenderItem);
+      BaseList  BaseList_create      (Console *console, RenderItem);
       void      BaseList_free        (void *lst);
       void*     BaseList_add_item    (void *lst, void *item, size_t item_size);
       void      BaseList_render_item (BaseList *list, void *item);
@@ -87,7 +89,7 @@ const void*     BaseList_listen      (void *lst);
 // =============================================================================
 // @@@ + BaseList_create_ref
 // =============================================================================
-BaseList* BaseList_create_ref(Console *console)
+BaseList* BaseList_create_ref(Console *console, RenderItem render_item_callback)
 {
 	static BaseList list = { 0 };
 
@@ -107,7 +109,7 @@ BaseList* BaseList_create_ref(Console *console)
 	list.cursor_index   = 0;
 	list.pos            = (COORD){ 0, 0 };
 	list.onscroll       = NULL;
-	list.render_item    = BaseList_render_item;
+	list.render_item    = render_item_callback ? render_item_callback : BaseList_render_item;
 
 	return &list;
 }
@@ -115,9 +117,9 @@ BaseList* BaseList_create_ref(Console *console)
 // =============================================================================
 // @@@ + BaseList_create
 // =============================================================================
-BaseList BaseList_create(Console *console)
+BaseList BaseList_create(Console *console, RenderItem render_item_callback)
 {
-	return *BaseList_create_ref(console);
+	return *BaseList_create_ref(console, render_item_callback);
 }
 
 // =============================================================================

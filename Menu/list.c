@@ -84,7 +84,7 @@ int main()
 		"Вектор",
 	};
 
-	List *list = List_create_ref(&console);
+	List *list = List_create_ref(&console, render_item);
 	// list->base.render_item = render_item;
 	// list->base.console = &console;
 
@@ -114,7 +114,7 @@ int main()
 	// BaseList_set_pos(&base, 48, 1);
 
 	List_set_pos(list, 1, 1);
-	List_set_render_item(list, render_item);
+	// List_set_render_item(list, render_item);
 	List_render(list);
 	// BaseList_render(&base);
 
